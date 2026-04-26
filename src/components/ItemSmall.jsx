@@ -1,20 +1,31 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View, TouchableOpacity } from 'react-native';
 import { Image } from 'expo-image';
-import { CalendarDays, MessageCircle } from 'lucide-react-native';
+import { CalendarDays, MessageCircle, Bookmark } from 'lucide-react-native';
 
 import { colors, fontType } from '../../assets/theme';
 
-// Props item diterima dari ListBlog agar kartu vertikal menampilkan data destinasi yang sesuai.
 export default function ItemSmall({
-  item, // Props item diterima dari ListBlog untuk isi kartu vertikal.
+  item,
+  isBookmarked = false,
+  onPress = () => {},
 }) {
   return (
     <View style={styles.card}>
       <Image source={item.image} style={styles.image} contentFit="cover" />
       <View style={styles.body}>
-        <View style={styles.metaBadge}>
-          <Text style={styles.metaBadgeText}>{item.category}</Text>
+        <View style={styles.topRow}>
+          <View style={styles.metaBadge}>
+            <Text style={styles.metaBadgeText}>{item.category}</Text>
+          </View>
+          <TouchableOpacity onPress={onPress} style={styles.bookmarkButton}>
+            <Bookmark
+              size={16}
+              color={isBookmarked ? colors.primary : colors.textSecondary}
+              fill={isBookmarked ? colors.primary : 'none'}
+              strokeWidth={2}
+            />
+          </TouchableOpacity>
         </View>
         <Text style={styles.title} numberOfLines={2}>
           {item.title}
@@ -35,24 +46,37 @@ export default function ItemSmall({
 }
 
 const styles = StyleSheet.create({
+  // Menyusun kartu vertikal agar gambar kecil dan teks tetap proporsional.
   card: {
     flexDirection: 'row',
-    minHeight: 128,
-    borderRadius: 18,
+    minHeight: 150,
+    borderRadius: 12,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.card,
     overflow: 'hidden',
+    marginBottom: 10,
   },
+  // Menentukan lebar thumbnail agar konsisten antar item.
   image: {
-    width: 112,
-    height: '100%',
+    width: 130,
+    height: 150,
   },
+  // Menata konten teks dalam kolom dengan jarak yang seimbang.
   body: {
     flex: 1,
-    padding: 12,
+    paddingVertical: 12,
+    paddingHorizontal: 12,
     gap: 8,
   },
+  // Top row menggunakan flexDirection: 'row' dan justifyContent: 'space-between'
+  // untuk memposisikan badge di kiri dan bookmark button di kanan.
+  topRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  // Menempatkan badge kategori di awal kartu.
   metaBadge: {
     alignSelf: 'flex-start',
     paddingHorizontal: 10,
@@ -60,12 +84,20 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     backgroundColor: colors.chipBg,
   },
+  // Menjaga teks badge tetap terbaca dan ringkas.
   metaBadgeText: {
     color: colors.chipText,
     fontSize: 11,
     fontFamily: fontType.semiBold,
     fontWeight: '600',
   },
+  // Bookmark button styling
+  bookmarkButton: {
+    padding: 4,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  // Menetapkan ukuran judul agar mudah dipindai cepat.
   title: {
     color: colors.textPrimary,
     fontSize: 14,
@@ -74,14 +106,17 @@ const styles = StyleSheet.create({
     lineHeight: 20,
     minHeight: 40,
   },
+  // Menyusun metadata dalam baris kecil.
   metaRow: {
     gap: 8,
   },
+  // Menjaga ikon dan teks metadata tetap sejajar.
   metaItem: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
   },
+  // Memberi warna sekunder pada metadata agar hierarki visual jelas.
   metaText: {
     color: colors.textSecondary,
     fontSize: 11,

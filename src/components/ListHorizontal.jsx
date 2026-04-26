@@ -1,56 +1,42 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 
 import ItemHorizontal from './ItemHorizontal';
 
-// Props data diterima dari ListBlog agar daftar horizontal bisa dirender secara dinamis.
 export default function ListHorizontal({
-  data, // Props data blog diterima dari ListBlog untuk kartu horizontal.
+  data,
+  bookmarkedIds = [],
+  onToggleBookmark = () => {},
 }) {
-  // State bookmark menyimpan id kartu yang sedang ditandai pengguna.
-  const [bookmarkIds, setBookmarkIds] = useState([]); // State bookmark untuk menyimpan kartu yang ditandai.
-
-  const toggleBookmark = (id) => {
-    setBookmarkIds((currentBookmarks) => {
-      if (currentBookmarks.includes(id)) {
-        return currentBookmarks.filter((bookmarkId) => bookmarkId !== id);
-      }
-
-      return [...currentBookmarks, id];
-    });
-  };
-
   return (
-    <View style={styles.wrapper}>
-      <FlatList
-        data={data}
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        keyExtractor={(item) => item.id}
-        contentContainerStyle={styles.listContent}
-        ItemSeparatorComponent={() => <View style={styles.separator} />}
-        renderItem={({ item }) => (
-          // Props item, isBookmarked, dan onPress dikirim ke ItemHorizontal untuk mengelola bookmark.
-          <ItemHorizontal
-            item={item} // Props item dikirim ke ItemHorizontal.
-            isBookmarked={bookmarkIds.includes(item.id)} // Props bookmark dikirim ke ItemHorizontal.
-            onPress={() => toggleBookmark(item.id)} // Props aksi tekan dikirim ke ItemHorizontal.
-          />
-        )}
-      />
-    </View>
+    <FlatList
+      data={data}
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      keyExtractor={(item) => item.id}
+      contentContainerStyle={styles.listContent}
+      ItemSeparatorComponent={() => <View style={styles.separator} />}
+      scrollEnabled={true}
+      renderItem={({ item }) => (
+        <ItemHorizontal
+          item={item}
+          isBookmarked={bookmarkedIds.includes(item.id)}
+          onPress={() => onToggleBookmark(item.id)}
+        />
+      )}
+    />
   );
 }
 
 const styles = StyleSheet.create({
-  wrapper: {
+  // Konten list dengan padding horizontal untuk spacing yang konsisten.
+  listContent: {
+    paddingHorizontal: 16,
+    paddingVertical: 8,
     gap: 12,
   },
-  listContent: {
-    paddingRight: 16,
-    paddingVertical: 2,
-  },
+  // Separator untuk spacing antar item.
   separator: {
-    width: 12,
+    width: 0,
   },
 });

@@ -1,0 +1,453 @@
+import React, { useState } from 'react';
+import {
+  StatusBar,
+  StyleSheet,
+  Text,
+  View,
+  ScrollView,
+  TouchableOpacity,
+  Dimensions,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Image } from 'expo-image';
+import {
+  MapPin,
+  Clock,
+  Ticket,
+  Bookmark,
+  Star,
+  Share2,
+  ChevronLeft,
+} from 'lucide-react-native';
+
+import { colors } from '../../assets/theme';
+
+const { width: screenWidth } = Dimensions.get('window');
+
+// Dummy destination detail (dalam penggunaan sesungguhnya, ini bisa dari parameter navigasi)
+const detailDestination = {
+  id: 'blog-1',
+  title: 'Bukit Sikunir: Sunrise Emas di Atas Awan',
+  category: 'Alam',
+  image: require('../../assets/images/wonogo/bukit_sikunir.webp'),
+  rating: 4.8,
+  reviews: 342,
+  openTime: '05:00 - 18:00',
+  price: 'Gratis',
+  location: 'Dieng, Wonosobo, Jawa Tengah',
+  description:
+    'Bukit Sikunir dikenal sebagai salah satu titik terbaik untuk menikmati matahari terbit di kawasan Dieng. Masyarakat setempat menyebut momen ini sebagai sunrise emas karena cahaya pagi menyelimuti lapisan kabut dan pegunungan secara dramatis. Jalur pendakian yang relatif singkat membuat tempat ini ramah bagi pendaki pemula maupun keluarga.',
+  amenities: ['WiFi', 'Parkir', 'Toilet', 'Warung Makan'],
+  bestTime: 'April - September',
+  difficulty: 'Mudah',
+};
+
+export default function DetailScreen() {
+  const [isSaved, setIsSaved] = useState(false);
+
+  const toggleSave = () => {
+    setIsSaved((prev) => !prev);
+  };
+
+  return (
+    <SafeAreaView style={styles.safeArea}>
+      <StatusBar barStyle="dark-content" backgroundColor={colors.bgLight} />
+
+      <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
+        {/* Gambar Lokasi Penuh di Atas */}
+        <Image
+          source={detailDestination.image}
+          style={styles.heroImage}
+          contentFit="cover"
+        />
+
+        {/* Overlay Header dengan Back dan Share Button */}
+        <View style={styles.headerOverlay}>
+          <TouchableOpacity style={styles.backButton}>
+            <ChevronLeft size={24} color={colors.white} strokeWidth={3} />
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.shareButton}>
+            <Share2 size={20} color={colors.white} />
+          </TouchableOpacity>
+        </View>
+
+        {/* Container Konten Utama */}
+        <View style={styles.contentContainer}>
+          {/* Judul dan Rating sebaris - flexDirection: 'row' dengan justifyContent: 'space-between' */}
+          <View style={styles.titleRow}>
+            <View style={styles.titleColumn}>
+              <Text style={styles.category}>{detailDestination.category}</Text>
+              <Text style={styles.title}>{detailDestination.title}</Text>
+            </View>
+            <TouchableOpacity style={styles.bookmarkButton} onPress={toggleSave}>
+              <Bookmark
+                size={24}
+                color={isSaved ? colors.primary : colors.textSecondary}
+                fill={isSaved ? colors.primary : 'none'}
+              />
+            </TouchableOpacity>
+          </View>
+
+          {/* Rating dan Reviews */}
+          <View style={styles.ratingContainer}>
+            <View style={styles.ratingBox}>
+              <View style={styles.ratingRow}>
+                <Star size={16} color={colors.accent} fill={colors.accent} />
+                <Text style={styles.ratingValue}>{detailDestination.rating}</Text>
+              </View>
+              <Text style={styles.reviewCount}>
+                ({detailDestination.reviews} ulasan)
+              </Text>
+            </View>
+          </View>
+
+          {/* Lokasi */}
+          <View style={styles.metaItem}>
+            <MapPin size={18} color={colors.primary} />
+            <Text style={styles.metaText}>{detailDestination.location}</Text>
+          </View>
+
+          {/* Info Jam Operasional dan Harga Tiket - flexDirection: 'row' */}
+          <View style={styles.infoRow}>
+            <View style={styles.infoBox}>
+              <Clock size={18} color={colors.primary} />
+              <View style={styles.infoContent}>
+                <Text style={styles.infoLabel}>Jam Operasional</Text>
+                <Text style={styles.infoValue}>{detailDestination.openTime}</Text>
+              </View>
+            </View>
+            <View style={styles.infoBox}>
+              <Ticket size={18} color={colors.primary} />
+              <View style={styles.infoContent}>
+                <Text style={styles.infoLabel}>Harga Tiket</Text>
+                <Text style={styles.infoValue}>{detailDestination.price}</Text>
+              </View>
+            </View>
+          </View>
+
+          {/* Deskripsi Lengkap */}
+          <View style={styles.descriptionSection}>
+            <Text style={styles.sectionTitle}>Tentang Destinasi</Text>
+            <Text style={styles.descriptionText}>
+              {detailDestination.description}
+            </Text>
+          </View>
+
+          {/* Informasi Tambahan */}
+          <View style={styles.additionalInfoSection}>
+            <View style={styles.infoItem}>
+              <Text style={styles.infoItemLabel}>Waktu Terbaik Berkunjung</Text>
+              <Text style={styles.infoItemValue}>
+                {detailDestination.bestTime}
+              </Text>
+            </View>
+            <View style={styles.infoItem}>
+              <Text style={styles.infoItemLabel}>Tingkat Kesulitan</Text>
+              <Text style={styles.infoItemValue}>
+                {detailDestination.difficulty}
+              </Text>
+            </View>
+          </View>
+
+          {/* Fasilitas Tersedia */}
+          <View style={styles.facilitiesSection}>
+            <Text style={styles.sectionTitle}>Fasilitas Tersedia</Text>
+            <View style={styles.facilitiesGrid}>
+              {detailDestination.amenities.map((amenity, index) => (
+                <View key={index} style={styles.facilityChip}>
+                  <Text style={styles.facilityText}>{amenity}</Text>
+                </View>
+              ))}
+            </View>
+          </View>
+
+          {/* Spacer untuk bottom button */}
+          <View style={styles.spacer} />
+        </View>
+      </ScrollView>
+
+      {/* Tombol "Simpan ke Rencana" Melekat di Bawah */}
+      <View style={styles.floatingButtonContainer}>
+        <TouchableOpacity
+          style={styles.saveButton}
+          onPress={toggleSave}
+          activeOpacity={0.8}
+        >
+          <Bookmark
+            size={20}
+            color={colors.white}
+            fill={colors.white}
+            style={{ marginRight: 8 }}
+          />
+          <Text style={styles.saveButtonText}>
+            {isSaved ? 'Sudah Disimpan' : 'Simpan ke Rencana'}
+          </Text>
+        </TouchableOpacity>
+      </View>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  // Menetapkan area aman untuk seluruh screen detail.
+  safeArea: {
+    flex: 1,
+    backgroundColor: colors.bgLight,
+  },
+  // Kontainer utama dengan scroll capabilities.
+  container: {
+    flex: 1,
+  },
+  // Gambar hero penuh width dan height fixed.
+  heroImage: {
+    width: screenWidth,
+    height: 280,
+  },
+  // Header overlay di atas gambar dengan flexDirection: 'row' dan justifyContent: 'space-between'.
+  headerOverlay: {
+    position: 'absolute',
+    top: 12,
+    left: 0,
+    right: 0,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingHorizontal: 16,
+    zIndex: 10,
+  },
+  headerButton: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: colors.white,
+    justifyContent: 'center',
+    alignItems: 'center',
+    elevation: 4,
+  },
+  backButton: {
+    paddingVertical: 8,
+    paddingHorizontal: 8,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  shareButton: {
+    paddingVertical: 8,
+    paddingHorizontal: 8,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  backText: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: colors.white,
+    textShadowColor: 'rgba(0, 0, 0, 0.8)',
+    textShadowOffset: { width: 1, height: 1 },
+    textShadowRadius: 3,
+  },
+  // Kontainer konten dengan padding konsisten.
+  contentContainer: {
+    backgroundColor: colors.bgLight,
+    paddingHorizontal: 16,
+    paddingTop: 16,
+  },
+  // Baris judul menggunakan flexDirection: 'row' dengan justifyContent: 'space-between'
+  // untuk memposisikan judul di kiri dan bookmark button di kanan.
+  titleRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    marginBottom: 12,
+    gap: 12,
+  },
+  titleColumn: {
+    flex: 1,
+  },
+  category: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: colors.primary,
+    marginBottom: 4,
+  },
+  title: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: colors.textPrimary,
+    lineHeight: 24,
+  },
+  bookmarkButton: {
+    padding: 8,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  // Rating container untuk menampilkan star dan jumlah review.
+  ratingContainer: {
+    marginBottom: 16,
+  },
+  ratingBox: {
+    backgroundColor: colors.ratingBg,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderRadius: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  ratingRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  ratingValue: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: colors.textPrimary,
+  },
+  reviewCount: {
+    fontSize: 12,
+    color: colors.textSecondary,
+    marginLeft: 4,
+  },
+  // Meta item untuk lokasi dengan ikon dan text.
+  metaItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 16,
+  },
+  metaText: {
+    fontSize: 13,
+    color: colors.textPrimary,
+    fontWeight: '500',
+    flex: 1,
+  },
+  // Info row menggunakan flexDirection: 'row' dengan justifyContent: 'space-between'
+  // untuk menampilkan jam operasional dan harga tiket menyamping.
+  infoRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    gap: 12,
+    marginBottom: 16,
+  },
+  // Setiap info box menggunakan flex: 0.48 dan flexDirection: 'row' dengan alignItems: 'center'.
+  infoBox: {
+    flex: 0.48,
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    backgroundColor: colors.white,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: colors.border,
+    gap: 8,
+  },
+  infoContent: {
+    flex: 1,
+  },
+  infoLabel: {
+    fontSize: 11,
+    color: colors.textSecondary,
+    fontWeight: '500',
+  },
+  infoValue: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: colors.textPrimary,
+    marginTop: 2,
+  },
+  // Deskripsi section dengan judul dan text panjang.
+  descriptionSection: {
+    marginBottom: 16,
+  },
+  sectionTitle: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: colors.textPrimary,
+    marginBottom: 8,
+  },
+  descriptionText: {
+    fontSize: 13,
+    color: colors.textPrimary,
+    lineHeight: 20,
+    fontWeight: '400',
+  },
+  // Informasi tambahan dengan dua item side-by-side.
+  additionalInfoSection: {
+    flexDirection: 'row',
+    gap: 12,
+    marginBottom: 16,
+  },
+  infoItem: {
+    flex: 0.5,
+    backgroundColor: colors.white,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  infoItemLabel: {
+    fontSize: 11,
+    color: colors.textSecondary,
+    fontWeight: '500',
+    marginBottom: 4,
+  },
+  infoItemValue: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: colors.textPrimary,
+  },
+  // Fasilitas section dengan grid wrap.
+  facilitiesSection: {
+    marginBottom: 16,
+  },
+  facilitiesGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  facilityChip: {
+    backgroundColor: colors.chipBg,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  facilityText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: colors.chipText,
+  },
+  // Spacer untuk mengakomodasi floating button di bawah.
+  spacer: {
+    height: 80,
+  },
+  // Floating button container yang menempel di bawah screen.
+  floatingButtonContainer: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    backgroundColor: colors.white,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+    flexDirection: 'row',
+  },
+  // Tombol "Simpan ke Rencana" yang melekat di bawah dengan full width.
+  saveButton: {
+    flex: 1,
+    backgroundColor: colors.primary,
+    paddingVertical: 14,
+    borderRadius: 8,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  saveButtonText: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: colors.white,
+  },
+});

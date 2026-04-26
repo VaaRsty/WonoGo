@@ -1,23 +1,16 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-import { colors, fontType } from '../../assets/theme';
 import { blogs } from '../data/blogs';
+import { colors, fontType } from '../../assets/theme';
 import ItemSmall from './ItemSmall';
-import ListHorizontal from './ListHorizontal';
 
 export default function ListBlog() {
-  const featuredBlogs = blogs.slice(0, 5);
-  const remainingBlogs = blogs.slice(5);
+  const remainingBlogs = blogs.slice(0);
 
   return (
     <View style={styles.wrapper}>
-      <Text style={styles.sectionTitle}>Sorotan Destinasi</Text>
-      {/* Props data sorotan dikirim ke ListHorizontal agar kartu horizontal dapat memakai state bookmark. */}
-      <ListHorizontal data={featuredBlogs} />{/* Props data sorotan dikirim dari ListBlog ke ListHorizontal. */}
-      <Text style={styles.sectionTitle}>Rekomendasi Lainnya</Text>
+      <Text style={styles.sectionTitle}>Blog Terbaru</Text>
       <View style={styles.verticalList}>
-        {/* Props item dikirim ke ItemSmall agar setiap kartu vertikal menerima data dari blogs.js. */}
-        {/* Props item dari ListBlog diteruskan ke ItemSmall lewat proses map. */}
         {remainingBlogs.map((item) => (
           <ItemSmall key={item.id} item={item} />
         ))}
@@ -28,11 +21,11 @@ export default function ListBlog() {
 }
 
 const styles = StyleSheet.create({
-  // Blok pembungkus utama untuk section daftar.
+  // Menyusun blok daftar destinasi secara vertikal dari sorotan ke rekomendasi.
   wrapper: {
     gap: 16,
   },
-  // Blok gaya untuk judul section daftar.
+  // Memberi penegasan visual pada judul section daftar.
   sectionTitle: {
     color: colors.textPrimary,
     fontSize: 18,
@@ -40,13 +33,12 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     lineHeight: 24,
   },
-  // Blok jarak vertikal antar kartu agar mudah dipindai.
+  // Menata list vertikal agar antar kartu tidak saling menempel.
   verticalList: {
     gap: 14,
   },
-  // Blok ruang bawah agar scroll terasa lebih nyaman.
+  // Menyediakan ruang bawah supaya scroll terasa lebih nyaman.
   bottomSpacing: {
     height: 24,
   },
 });
-

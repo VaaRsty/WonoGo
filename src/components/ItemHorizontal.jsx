@@ -5,12 +5,7 @@ import { Bookmark, CalendarDays, MessageCircle } from 'lucide-react-native';
 
 import { colors, fontType } from '../../assets/theme';
 
-// Props item, isBookmarked, dan onPress diterima dari ListHorizontal untuk mengontrol bookmark.
-export default function ItemHorizontal({
-  item, // Props item diterima dari ListHorizontal untuk isi kartu.
-  isBookmarked, // Props status bookmark diterima dari ListHorizontal.
-  onPress, // Props aksi tekan diterima dari ListHorizontal.
-}) {
+export default function ItemHorizontal({ item, isBookmarked, onPress }) {
   return (
     <TouchableOpacity activeOpacity={0.9} style={styles.card} onPress={onPress}>
       <Image source={item.image} style={styles.image} contentFit="cover" />
@@ -45,6 +40,7 @@ export default function ItemHorizontal({
 }
 
 const styles = StyleSheet.create({
+  // Menata kartu horizontal dengan lebar tetap agar daftar mudah digulir.
   card: {
     width: 268,
     borderRadius: 20,
@@ -53,19 +49,23 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     overflow: 'hidden',
   },
+  // Menentukan area gambar agar proporsi visual tetap konsisten.
   image: {
     width: '100%',
     height: 150,
   },
+  // Menyusun isi kartu secara vertikal dengan ruang antar blok yang jelas.
   body: {
     padding: 14,
     gap: 10,
   },
+  // Menata badge kategori dan ikon bookmark dalam satu baris.
   topRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
   },
+  // Mengatur bentuk badge agar menempel kiri dan mudah dibaca.
   badge: {
     alignSelf: 'flex-start',
     paddingHorizontal: 10,
@@ -73,12 +73,14 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     backgroundColor: colors.chipBg,
   },
+  // Menjaga kontras teks pada badge kategori.
   badgeText: {
     color: colors.chipText,
     fontSize: 11,
     fontFamily: fontType.semiBold,
     fontWeight: '600',
   },
+  // Menetapkan hierarki visual judul kartu.
   title: {
     color: colors.textPrimary,
     fontSize: 16,
@@ -87,17 +89,20 @@ const styles = StyleSheet.create({
     lineHeight: 22,
     minHeight: 44,
   },
+  // Menata metadata agar ikon dan teks tetap sejajar horizontal.
   metaRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
     flexWrap: 'wrap',
   },
+  // Mengelompokkan tiap metadata menjadi satu unit kecil yang rapi.
   metaItem: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
   },
+  // Mengatur tipografi metadata agar tidak mengalahkan judul.
   metaText: {
     color: colors.textSecondary,
     fontSize: 11,
