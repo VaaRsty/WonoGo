@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import {
   StatusBar,
   StyleSheet,
@@ -19,32 +19,36 @@ import {
   Share2,
   ChevronLeft,
 } from 'lucide-react-native';
+import { useNavigation } from '@react-navigation/native';
 
+import { destinations } from '../data/destinations';
 import { colors } from '../../assets/theme';
 
 const { width: screenWidth } = Dimensions.get('window');
 
-// Dummy destination detail (dalam penggunaan sesungguhnya, ini bisa dari parameter navigasi)
-const detailDestination = {
-  id: 'blog-1',
-  title: 'Bukit Sikunir: Sunrise Emas di Atas Awan',
-  category: 'Alam',
-  image: require('../../assets/images/wonogo/bukit_sikunir.webp'),
-  rating: 4.8,
-  reviews: 342,
-  openTime: '05:00 - 18:00',
-  price: 'Gratis',
-  location: 'Dieng, Wonosobo, Jawa Tengah',
-  description:
-    'Bukit Sikunir dikenal sebagai salah satu titik terbaik untuk menikmati matahari terbit di kawasan Dieng. Masyarakat setempat menyebut momen ini sebagai sunrise emas karena cahaya pagi menyelimuti lapisan kabut dan pegunungan secara dramatis. Jalur pendakian yang relatif singkat membuat tempat ini ramah bagi pendaki pemula maupun keluarga.',
-  amenities: ['WiFi', 'Parkir', 'Toilet', 'Warung Makan'],
-  bestTime: 'April - September',
-  difficulty: 'Mudah',
-};
-
-export default function DetailScreen() {
+/**
+ * DetailScreen - Halaman detail destinasi
+ * Menerima destinationId melalui route.params
+ * Menampilkan informasi lengkap tentang destinasi wisata
+ */
+export default function DetailScreen({ route }) {
+  // Hook navigasi untuk berpindah antar screen
+  const navigation = useNavigation();
+  
   const [isSaved, setIsSaved] = useState(false);
 
+  // Mencari destinasi berdasarkan ID dari route parameters
+  const detailDestination = useMemo(() => {
+    const id = route?.params?.destinationId;
+    const found = destinations.find((dest) => dest.id === id);
+    
+    // Fallback ke destinasi pertama jika tidak ditemukan
+    return found || destinations[0] || {};
+  }, [route?.params?.destinationId]);
+
+  /**
+   * toggleSave - Fungsi untuk toggle state bookmark
+   */
   const toggleSave = () => {
     setIsSaved((prev) => !prev);
   };
@@ -63,7 +67,10 @@ export default function DetailScreen() {
 
         {/* Overlay Header dengan Back dan Share Button */}
         <View style={styles.headerOverlay}>
-          <TouchableOpacity style={styles.backButton}>
+          <TouchableOpacity
+            style={styles.backButton}
+            onPress={() => navigation.goBack()}
+          >
             <ChevronLeft size={24} color={colors.white} strokeWidth={3} />
           </TouchableOpacity>
           <TouchableOpacity style={styles.shareButton}>
@@ -89,23 +96,29 @@ export default function DetailScreen() {
           </View>
 
           {/* Rating dan Reviews */}
-          <View style={styles.ratingContainer}>
-            <View style={styles.ratingBox}>
-              <View style={styles.ratingRow}>
-                <Star size={16} color={colors.accent} fill={colors.accent} />
-                <Text style={styles.ratingValue}>{detailDestination.rating}</Text>
+          {(detailDestination.rating || detailDestination.reviews) && (
+            <View style={styles.ratingContainer}>
+              <View style={styles.ratingBox}>
+                <View style={styles.ratingRow}>
+                  <Star size={16} color={colors.accent} fill={colors.accent} />
+                  <Text style={styles.ratingValue}>
+                    {detailDestination.rating || 'N/A'}
+                  </Text>
+                </View>
+                <Text style={styles.reviewCount}>
+                  ({detailDestination.reviews || 0} ulasan)
+                </Text>
               </View>
-              <Text style={styles.reviewCount}>
-                ({detailDestination.reviews} ulasan)
-              </Text>
             </View>
-          </View>
+          )}
 
           {/* Lokasi */}
-          <View style={styles.metaItem}>
-            <MapPin size={18} color={colors.primary} />
-            <Text style={styles.metaText}>{detailDestination.location}</Text>
-          </View>
+          {detailDestination.location && (
+            <View style={styles.metaItem}>
+              <MapPin size={18} color={colors.primary} />
+              <Text style={styles.metaText}>{detailDestination.location}</Text>
+            </View>
+          )}
 
           {/* Info Jam Operasional dan Harga Tiket - flexDirection: 'row' */}
           <View style={styles.infoRow}>
@@ -134,32 +147,40 @@ export default function DetailScreen() {
           </View>
 
           {/* Informasi Tambahan */}
-          <View style={styles.additionalInfoSection}>
-            <View style={styles.infoItem}>
-              <Text style={styles.infoItemLabel}>Waktu Terbaik Berkunjung</Text>
-              <Text style={styles.infoItemValue}>
-                {detailDestination.bestTime}
-              </Text>
+          {(detailDestination.bestTime || detailDestination.difficulty) && (
+            <View style={styles.additionalInfoSection}>
+              {detailDestination.bestTime && (
+                <View style={styles.infoItem}>
+                  <Text style={styles.infoItemLabel}>Waktu Terbaik Berkunjung</Text>
+                  <Text style={styles.infoItemValue}>
+                    {detailDestination.bestTime}
+                  </Text>
+                </View>
+              )}
+              {detailDestination.difficulty && (
+                <View style={styles.infoItem}>
+                  <Text style={styles.infoItemLabel}>Tingkat Kesulitan</Text>
+                  <Text style={styles.infoItemValue}>
+                    {detailDestination.difficulty}
+                  </Text>
+                </View>
+              )}
             </View>
-            <View style={styles.infoItem}>
-              <Text style={styles.infoItemLabel}>Tingkat Kesulitan</Text>
-              <Text style={styles.infoItemValue}>
-                {detailDestination.difficulty}
-              </Text>
-            </View>
-          </View>
+          )}
 
           {/* Fasilitas Tersedia */}
-          <View style={styles.facilitiesSection}>
-            <Text style={styles.sectionTitle}>Fasilitas Tersedia</Text>
-            <View style={styles.facilitiesGrid}>
-              {detailDestination.amenities.map((amenity, index) => (
-                <View key={index} style={styles.facilityChip}>
-                  <Text style={styles.facilityText}>{amenity}</Text>
-                </View>
-              ))}
+          {detailDestination.amenities && detailDestination.amenities.length > 0 && (
+            <View style={styles.facilitiesSection}>
+              <Text style={styles.sectionTitle}>Fasilitas Tersedia</Text>
+              <View style={styles.facilitiesGrid}>
+                {detailDestination.amenities.map((amenity, index) => (
+                  <View key={index} style={styles.facilityChip}>
+                    <Text style={styles.facilityText}>{amenity}</Text>
+                  </View>
+                ))}
+              </View>
             </View>
-          </View>
+          )}
 
           {/* Spacer untuk bottom button */}
           <View style={styles.spacer} />

@@ -2,24 +2,55 @@ import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Image } from 'expo-image';
 import { Bookmark, CalendarDays, MessageCircle } from 'lucide-react-native';
+import { useNavigation } from '@react-navigation/native';
 
 import { colors, fontType } from '../../assets/theme';
 
+/**
+ * ItemHorizontal - Komponen kartu destinasi horizontal
+ * Digunakan untuk daftar scroll horizontal (featured destinations)
+ * Dapat diklik untuk membuka DetailScreen
+ */
 export default function ItemHorizontal({ item, isBookmarked, onPress }) {
+  // Hook navigasi untuk berpindah ke DetailScreen
+  const navigation = useNavigation();
+
+  /**
+   * handleCardPress - Fungsi untuk navigasi ke detail screen
+   * Mengirimkan destinationId sebagai parameter
+   */
+  const handleCardPress = () => {
+    navigation.navigate('DetailScreen', { destinationId: item.id });
+  };
+
+  /**
+   * handleBookmarkPress - Fungsi untuk toggle bookmark
+   * Mencegah navigasi ketika bookmark button diklik
+   */
+  const handleBookmarkPress = () => {
+    onPress?.();
+  };
+
   return (
-    <TouchableOpacity activeOpacity={0.9} style={styles.card} onPress={onPress}>
+    <TouchableOpacity
+      activeOpacity={0.9}
+      style={styles.card}
+      onPress={handleCardPress}
+    >
       <Image source={item.image} style={styles.image} contentFit="cover" />
       <View style={styles.body}>
         <View style={styles.topRow}>
           <View style={styles.badge}>
             <Text style={styles.badgeText}>{item.category}</Text>
           </View>
-          <Bookmark
-            size={18}
-            color={isBookmarked ? colors.primary : colors.textSecondary}
-            fill={isBookmarked ? colors.primary : 'none'}
-            strokeWidth={2}
-          />
+          <TouchableOpacity onPress={handleBookmarkPress}>
+            <Bookmark
+              size={18}
+              color={isBookmarked ? colors.primary : colors.textSecondary}
+              fill={isBookmarked ? colors.primary : 'none'}
+              strokeWidth={2}
+            />
+          </TouchableOpacity>
         </View>
         <Text style={styles.title} numberOfLines={2}>
           {item.title}
