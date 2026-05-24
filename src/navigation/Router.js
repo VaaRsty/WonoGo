@@ -18,6 +18,14 @@ import DetailScreen from '../screens/DetailScreen';
 import SavedScreen from '../screens/SavedScreen';
 import AchievementScreen from '../screens/AchievementScreen';
 import SettingsScreen from '../screens/SettingsScreen';
+import SplashScreen from '../screens/SplashScreen';
+import LoginScreen from '../screens/LoginScreen';
+import RegisterScreen from '../screens/RegisterScreen';
+import SearchPage from '../screens/SearchPage';
+import AddBlogForm from '../screens/AddBlogForm';
+import AddReviewScreen from '../screens/AddReviewScreen';
+import EditProfileScreen from '../screens/EditProfileScreen';
+import ChangePasswordScreen from '../screens/ChangePasswordScreen';
 
 import { colors } from '../../assets/theme';
 
@@ -158,7 +166,37 @@ export const Router = () => {
           animationEnabled: true,
           cardStyle: { backgroundColor: 'white' },
         }}
+        initialRouteName="SplashScreen"
       >
+        {/* ===== AUTHENTICATION FLOW ===== */}
+        {/* Splash Screen - Halaman pembuka aplikasi */}
+        <Stack.Screen
+          name="SplashScreen"
+          component={SplashScreen}
+          options={{
+            animationEnabled: false,
+          }}
+        />
+
+        {/* Login Screen - Halaman login */}
+        <Stack.Screen
+          name="Login"
+          component={LoginScreen}
+          options={{
+            animationEnabled: true,
+          }}
+        />
+
+        {/* Register Screen - Halaman registrasi */}
+        <Stack.Screen
+          name="Register"
+          component={RegisterScreen}
+          options={{
+            animationEnabled: true,
+          }}
+        />
+
+        {/* ===== MAIN APP FLOW ===== */}
         {/* Stack utama dengan Bottom Tab Navigator */}
         <Stack.Screen
           name="MainApp"
@@ -168,7 +206,7 @@ export const Router = () => {
           }}
         />
 
-        {/* Stack untuk halaman detail destinasi */}
+        {/* Detail Screen - Halaman detail destinasi */}
         <Stack.Screen
           name="DetailScreen"
           component={DetailScreen}
@@ -178,7 +216,52 @@ export const Router = () => {
           }}
         />
 
-        {/* Stack untuk halaman destinasi tersimpan */}
+        {/* Search Page - Halaman pencarian */}
+        <Stack.Screen
+          name="SearchPage"
+          component={SearchPage}
+          options={{
+            headerShown: false,
+          }}
+        />
+
+        {/* Add Blog Form - Form tambah destinasi */}
+        <Stack.Screen
+          name="AddBlog"
+          component={AddBlogForm}
+          options={{
+            headerShown: false,
+          }}
+        />
+
+        {/* Add Review Screen - Form tambah review destinasi */}
+        <Stack.Screen
+          name="AddReview"
+          component={AddReviewScreen}
+          options={{
+            headerShown: false,
+          }}
+        />
+
+        {/* Edit Profile Screen - Edit profil user */}
+        <Stack.Screen
+          name="EditProfile"
+          component={EditProfileScreen}
+          options={{
+            headerShown: false,
+          }}
+        />
+
+        {/* Change Password Screen - Ganti password user */}
+        <Stack.Screen
+          name="ChangePassword"
+          component={ChangePasswordScreen}
+          options={{
+            headerShown: false,
+          }}
+        />
+
+        {/* Saved Screen - Destinasi tersimpan */}
         <Stack.Screen
           name="Saved"
           component={SavedScreen}
@@ -187,7 +270,7 @@ export const Router = () => {
           }}
         />
 
-        {/* Stack untuk halaman pencapaian */}
+        {/* Achievement Screen - Halaman pencapaian */}
         <Stack.Screen
           name="Achievement"
           component={AchievementScreen}
@@ -196,7 +279,7 @@ export const Router = () => {
           }}
         />
 
-        {/* Stack untuk halaman pengaturan */}
+        {/* Settings Screen - Halaman pengaturan */}
         <Stack.Screen
           name="Settings"
           component={SettingsScreen}

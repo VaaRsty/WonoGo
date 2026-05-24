@@ -34,7 +34,7 @@ export default function ItineraryScreen() {
   const [trips, setTrips] = useState([
     {
       id: 1,
-      name: 'Trip Yogyakarta',
+      name: 'Trip Wonosobo',
       startDate: '2026-06-15',
       endDate: '2026-06-17',
       destinations: [
@@ -64,6 +64,14 @@ export default function ItineraryScreen() {
   const [showNewTripModal, setShowNewTripModal] = useState(false);
   const [newTripName, setNewTripName] = useState('');
   const [selectedDate, setSelectedDate] = useState('2026-06-15');
+  const [showAddDestinationModal, setShowAddDestinationModal] = useState(false);
+  const [selectedTripId, setSelectedTripId] = useState(null);
+  const [showEditDestinationModal, setShowEditDestinationModal] = useState(false);
+  const [editingDestination, setEditingDestination] = useState(null);
+  const [editingTripId, setEditingTripId] = useState(null);
+  const [searchDestination, setSearchDestination] = useState('');
+  const [editTime, setEditTime] = useState('06:00');
+  const [editDuration, setEditDuration] = useState('60');
 
   const createNewTrip = () => {
     if (newTripName.trim()) {
@@ -99,6 +107,77 @@ export default function ItineraryScreen() {
       setExpandedTrip(trips[0]?.id || null);
     }
   };
+
+  const addDestinationToTrip = (destination) => {
+    if (!selectedTripId) return;
+
+    const trip = trips.find((t) => t.id === selectedTripId);
+    const newOrder = (trip?.destinations?.length || 0) + 1;
+
+    const newDestination = {
+      ...destination,
+      visitTime: editTime,
+      duration: parseInt(editDuration) || 60,
+      order: newOrder,
+    };
+
+    setTrips(
+      trips.map((t) =>
+        t.id === selectedTripId
+          ? {
+              ...t,
+              destinations: [...(t.destinations || []), newDestination],
+            }
+          : t
+      )
+    );
+
+    setShowAddDestinationModal(false);
+    setSearchDestination('');
+    setEditTime('06:00');
+    setEditDuration('60');
+  };
+
+  const updateDestinationInTrip = () => {
+    if (!editingTripId || !editingDestination) return;
+
+    setTrips(
+      trips.map((trip) =>
+        trip.id === editingTripId
+          ? {
+              ...trip,
+              destinations: trip.destinations.map((d) =>
+                d.id === editingDestination.id
+                  ? {
+                      ...d,
+                      visitTime: editTime,
+                      duration: parseInt(editDuration) || 60,
+                    }
+                  : d
+              ),
+            }
+          : trip
+      )
+    );
+
+    setShowEditDestinationModal(false);
+    setEditingDestination(null);
+    setEditingTripId(null);
+    setEditTime('06:00');
+    setEditDuration('60');
+  };
+
+  const openEditDestinationModal = (destination, tripId) => {
+    setEditingDestination(destination);
+    setEditingTripId(tripId);
+    setEditTime(destination.visitTime);
+    setEditDuration(String(destination.duration));
+    setShowEditDestinationModal(true);
+  };
+
+  const filteredDestinations = destinations.filter((dest) =>
+    dest.title.toLowerCase().includes(searchDestination.toLowerCase())
+  );
 
   const getTotalDuration = (destinations) => {
     return destinations.reduce((sum, dest) => sum + (dest.duration || 0), 0);
@@ -262,6 +341,17 @@ export default function ItineraryScreen() {
                                   >
                                     <Trash2 size={14} color={colors.danger} />
                                   </TouchableOpacity>
+
+                                  {/* Edit Button */}
+                                  <TouchableOpacity
+                                    onPress={() =>
+                                      openEditDestinationModal(dest, trip.id)
+                                    }
+                                    style={styles.editBtn}
+                                    activeOpacity={0.7}
+                                  >
+                                    <Edit2 size={14} color={colors.primary} />
+                                  </TouchableOpacity>
                                 </View>
                               </View>
                             ))}
@@ -272,10 +362,25 @@ export default function ItineraryScreen() {
                             Belum ada destinasi di trip ini
                           </Text>
                           <Text style={styles.emptySubtext}>
-                            Tambahkan dari halaman Explore atau Beranda
+                            Tambahkan destinasi untuk melengkapi rencana perjalanan
                           </Text>
                         </View>
                       )}
+
+                      {/* Add Destination Button */}
+                      <TouchableOpacity
+                        onPress={() => {
+                          setSelectedTripId(trip.id);
+                          setShowAddDestinationModal(true);
+                        }}
+                        style={styles.addDestinationBtn}
+                        activeOpacity={0.7}
+                      >
+                        <Plus size={16} color={colors.white} />
+                        <Text style={styles.addDestinationBtnText}>
+                          Tambah Destinasi
+                        </Text>
+                      </TouchableOpacity>
 
                       {/* Delete Trip Button */}
                       <TouchableOpacity
@@ -302,6 +407,142 @@ export default function ItineraryScreen() {
           <View style={styles.spacer} />
         </ScrollView>
       </View>
+
+      {/* Add Destination Modal */}
+      <Modal
+        visible={showAddDestinationModal}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setShowAddDestinationModal(false)}
+      >
+        <SafeAreaView style={styles.modalContainer}>
+          <View style={styles.destinationPickerHeader}>
+            <TouchableOpacity onPress={() => setShowAddDestinationModal(false)}>
+              <Text style={styles.destinationPickerClose}>Tutup</Text>
+            </TouchableOpacity>
+            <Text style={styles.destinationPickerTitle}>Pilih Destinasi</Text>
+            <View style={{ width: 60 }} />
+          </View>
+
+          <TextInput
+            style={styles.destinationSearchInput}
+            placeholder="Cari destinasi..."
+            placeholderTextColor={colors.textSecondary}
+            value={searchDestination}
+            onChangeText={setSearchDestination}
+          />
+
+          <FlatList
+            data={filteredDestinations}
+            keyExtractor={(item) => item.id}
+            renderItem={({ item }) => (
+              <TouchableOpacity
+                style={styles.destinationPickerItem}
+                onPress={() => {
+                  setSearchDestination('');
+                  setEditTime('06:00');
+                  setEditDuration('60');
+                }}
+              >
+                <View style={styles.destPickerInfo}>
+                  <Text style={styles.destPickerName}>{item.title}</Text>
+                  <Text style={styles.destPickerCategory}>{item.category}</Text>
+                </View>
+
+                <View style={styles.timeInputsRow}>
+                  <View style={styles.timeInputGroup}>
+                    <Text style={styles.inputLabel}>Waktu</Text>
+                    <TextInput
+                      style={styles.timeInput}
+                      placeholder="06:00"
+                      placeholderTextColor={colors.textSecondary}
+                      value={editTime}
+                      onChangeText={setEditTime}
+                    />
+                  </View>
+                  <View style={styles.timeInputGroup}>
+                    <Text style={styles.inputLabel}>Durasi (menit)</Text>
+                    <TextInput
+                      style={styles.timeInput}
+                      placeholder="60"
+                      placeholderTextColor={colors.textSecondary}
+                      value={editDuration}
+                      onChangeText={setEditDuration}
+                      keyboardType="numeric"
+                    />
+                  </View>
+                  <TouchableOpacity
+                    style={styles.addDestBtn}
+                    onPress={() => addDestinationToTrip(item)}
+                  >
+                    <Plus size={16} color={colors.white} />
+                  </TouchableOpacity>
+                </View>
+              </TouchableOpacity>
+            )}
+          />
+        </SafeAreaView>
+      </Modal>
+
+      {/* Edit Destination Modal */}
+      <Modal
+        visible={showEditDestinationModal}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setShowEditDestinationModal(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.editDestModalContent}>
+            <Text style={styles.modalTitle}>Edit Destinasi</Text>
+
+            {editingDestination && (
+              <>
+                <Text style={styles.editDestName}>{editingDestination.title}</Text>
+
+                <View style={styles.editDestInputGroup}>
+                  <Text style={styles.inputLabel}>Waktu Kunjung</Text>
+                  <TextInput
+                    style={styles.modalInput}
+                    placeholder="06:00"
+                    placeholderTextColor={colors.textSecondary}
+                    value={editTime}
+                    onChangeText={setEditTime}
+                  />
+                </View>
+
+                <View style={styles.editDestInputGroup}>
+                  <Text style={styles.inputLabel}>Durasi (menit)</Text>
+                  <TextInput
+                    style={styles.modalInput}
+                    placeholder="60"
+                    placeholderTextColor={colors.textSecondary}
+                    value={editDuration}
+                    onChangeText={setEditDuration}
+                    keyboardType="numeric"
+                  />
+                </View>
+              </>
+            )}
+
+            <View style={styles.modalButtons}>
+              <TouchableOpacity
+                style={[styles.modalButton, styles.modalButtonCancel]}
+                onPress={() => setShowEditDestinationModal(false)}
+                activeOpacity={0.7}
+              >
+                <Text style={styles.modalButtonCancelText}>Batal</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.modalButton, styles.modalButtonCreate]}
+                onPress={updateDestinationInTrip}
+                activeOpacity={0.7}
+              >
+                <Text style={styles.modalButtonCreateText}>Simpan</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
 
       {/* New Trip Modal */}
       <Modal
@@ -542,6 +783,25 @@ const styles = StyleSheet.create({
   deleteBtn: {
     padding: 6,
   },
+  editBtn: {
+    padding: 6,
+    marginLeft: 4,
+  },
+  addDestinationBtn: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: colors.primary,
+    paddingVertical: 12,
+    borderRadius: 8,
+    gap: 6,
+    marginBottom: 12,
+  },
+  addDestinationBtnText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: colors.white,
+  },
   emptyDestinations: {
     alignItems: 'center',
     paddingVertical: 20,
@@ -670,4 +930,116 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: colors.white,
   },
+  // Destination Picker Styles
+  modalContainer: {
+    flex: 1,
+    backgroundColor: colors.bgLight,
+  },
+  destinationPickerHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    backgroundColor: colors.white,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+  },
+  destinationPickerTitle: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: colors.textPrimary,
+  },
+  destinationPickerClose: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: colors.primary,
+  },
+  destinationSearchInput: {
+    marginHorizontal: 16,
+    marginVertical: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 8,
+    fontSize: 13,
+    color: colors.textPrimary,
+    backgroundColor: colors.white,
+  },
+  destinationPickerItem: {
+    backgroundColor: colors.white,
+    marginHorizontal: 16,
+    marginVertical: 6,
+    paddingVertical: 12,
+    paddingHorizontal: 12,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  destPickerInfo: {
+    marginBottom: 10,
+  },
+  destPickerName: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: colors.textPrimary,
+    marginBottom: 2,
+  },
+  destPickerCategory: {
+    fontSize: 11,
+    color: colors.textSecondary,
+  },
+  timeInputsRow: {
+    flexDirection: 'row',
+    gap: 10,
+    alignItems: 'flex-end',
+  },
+  timeInputGroup: {
+    flex: 1,
+  },
+  inputLabel: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: colors.textSecondary,
+    marginBottom: 4,
+  },
+  timeInput: {
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 6,
+    paddingHorizontal: 8,
+    paddingVertical: 8,
+    fontSize: 12,
+    color: colors.textPrimary,
+    backgroundColor: colors.white,
+  },
+  addDestBtn: {
+    backgroundColor: colors.primary,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 6,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  editDestModalContent: {
+    backgroundColor: colors.white,
+    borderRadius: 16,
+    padding: 20,
+    width: '85%',
+    elevation: 5,
+  },
+  editDestName: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: colors.primary,
+    marginBottom: 16,
+    paddingBottom: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+  },
+  editDestInputGroup: {
+    marginBottom: 16,
+  },
 });
+

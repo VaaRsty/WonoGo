@@ -1,0 +1,238 @@
+import React, { useState } from 'react';
+import {
+  StatusBar,
+  StyleSheet,
+  Text,
+  View,
+  ScrollView,
+  TextInput,
+  TouchableOpacity,
+  Alert,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Mail, Lock } from 'lucide-react-native';
+
+import { colors } from '../../assets/theme';
+
+/**
+ * LoginScreen - Halaman login pengguna
+ * Menggunakan TextInput untuk Email dan Password (dengan secureTextEntry)
+ */
+export default function LoginScreen({ navigation }) {
+  /**
+   * State untuk mengelola data login
+   * email: input email dari user
+   * password: input password (tersembunyi dengan secureTextEntry)
+   */
+  const [loginData, setLoginData] = useState({
+    email: '',
+    password: '',
+  });
+
+  /**
+   * Callback untuk menangani perubahan text di field Email
+   * Memperbarui state email setiap kali user mengetik
+   */
+  const handleEmailChange = (text) => {
+    setLoginData((prev) => ({
+      ...prev,
+      email: text,
+    }));
+  };
+
+  /**
+   * Callback untuk menangani perubahan text di field Password
+   * Memperbarui state password setiap kali user mengetik
+   * Catatan: TextInput dengan secureTextEntry akan menyembunyikan karakter yang diketik
+   */
+  const handlePasswordChange = (text) => {
+    setLoginData((prev) => ({
+      ...prev,
+      password: text,
+    }));
+  };
+
+  /**
+   * Callback untuk handle submit login
+   * Validasi email dan password, kemudian navigate ke MainApp
+   */
+  const handleLogin = () => {
+    if (!loginData.email.trim() || !loginData.password.trim()) {
+      Alert.alert('Error', 'Email dan password harus diisi!');
+      return;
+    }
+
+    if (!loginData.email.includes('@')) {
+      Alert.alert('Error', 'Format email tidak valid!');
+      return;
+    }
+
+    Alert.alert('Sukses', 'Login berhasil!');
+    // TODO: Send login request to API
+    
+    // Navigate ke MainApp setelah login sukses
+    navigation.replace('MainApp');
+  };
+
+  /**
+   * Callback untuk navigate ke Register screen
+   */
+  const handleRegisterPress = () => {
+    navigation.navigate('Register');
+  };
+
+  return (
+    <SafeAreaView style={styles.safeArea}>
+      <StatusBar barStyle="dark-content" backgroundColor={colors.bgLight} />
+
+      <ScrollView
+        style={styles.container}
+        showsVerticalScrollIndicator={false}
+        bounces={false}
+      >
+        {/* Header */}
+        <View style={styles.headerSection}>
+          <Text style={styles.headerTitle}>Masuk ke WonoGo!</Text>
+          <Text style={styles.headerSubtitle}>Jelajahi destinasi wisata terbaik</Text>
+        </View>
+
+        {/* Form */}
+        <View style={styles.formSection}>
+          {/* Email Input */}
+          <View style={styles.formGroup}>
+            <Text style={styles.label}>Email</Text>
+            <View style={styles.inputContainer}>
+              <Mail size={18} color={colors.textSecondary} />
+              <TextInput
+                style={styles.input}
+                placeholder="Masukkan email..."
+                placeholderTextColor={colors.textSecondary}
+                value={loginData.email}
+                onChangeText={handleEmailChange}
+                keyboardType="email-address"
+              />
+            </View>
+          </View>
+
+          {/* Password Input */}
+          <View style={styles.formGroup}>
+            <Text style={styles.label}>Password</Text>
+            <View style={styles.inputContainer}>
+              <Lock size={18} color={colors.textSecondary} />
+              <TextInput
+                style={styles.input}
+                placeholder="Masukkan password..."
+                placeholderTextColor={colors.textSecondary}
+                value={loginData.password}
+                onChangeText={handlePasswordChange}
+                secureTextEntry={true}
+              />
+            </View>
+          </View>
+
+          {/* Login Button */}
+          <TouchableOpacity
+            style={styles.loginButton}
+            onPress={handleLogin}
+            activeOpacity={0.8}
+          >
+            <Text style={styles.loginButtonText}>Masuk</Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* Register Link */}
+        <View style={styles.registerSection}>
+          <Text style={styles.registerText}>Belum punya akun? </Text>
+          <TouchableOpacity onPress={handleRegisterPress}>
+            <Text style={styles.registerLink}>Daftar di sini</Text>
+          </TouchableOpacity>
+        </View>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+    backgroundColor: colors.bgLight,
+  },
+  container: {
+    flex: 1,
+    paddingHorizontal: 16,
+  },
+  headerSection: {
+    paddingVertical: 24,
+    paddingBottom: 24,
+  },
+  headerTitle: {
+    fontSize: 28,
+    fontWeight: '700',
+    color: colors.textPrimary,
+    marginBottom: 8,
+  },
+  headerSubtitle: {
+    fontSize: 14,
+    color: colors.textSecondary,
+    fontWeight: '500',
+  },
+  formSection: {
+    backgroundColor: colors.white,
+    borderRadius: 16,
+    paddingHorizontal: 16,
+    paddingVertical: 20,
+    elevation: 2,
+  },
+  formGroup: {
+    marginBottom: 12,
+  },
+  label: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: colors.textPrimary,
+    marginBottom: 8,
+  },
+  inputContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    gap: 8,
+  },
+  input: {
+    flex: 1,
+    fontSize: 13,
+    color: colors.textPrimary,
+  },
+  loginButton: {
+    backgroundColor: colors.primary,
+    paddingVertical: 14,
+    borderRadius: 10,
+    alignItems: 'center',
+    marginTop: 14,
+  },
+  loginButtonText: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: colors.white,
+  },
+  registerSection: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 16,
+    marginBottom: 20,
+  },
+  registerText: {
+    fontSize: 13,
+    color: colors.textSecondary,
+  },
+  registerLink: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: colors.primary,
+  },
+});

@@ -23,7 +23,9 @@ import {
 import { useNavigation } from '@react-navigation/native';
 
 import { destinations } from '../data/destinations';
+import { reviews } from '../data/reviews';
 import { colors } from '../../assets/theme';
+import ReviewCard from '../components/ReviewCard';
 
 const { width: screenWidth } = Dimensions.get('window');
 
@@ -257,6 +259,25 @@ export default function DetailScreen({ route }) {
             </View>
           )}
 
+          {/* Reviews Section */}
+          {reviews[detailDestination.id] && reviews[detailDestination.id].length > 0 && (
+            <View style={styles.reviewsSection}>
+              <View style={styles.reviewsHeader}>
+                <Text style={styles.sectionTitle}>Ulasan Pengunjung</Text>
+                <Text style={styles.reviewsCount}>
+                  {reviews[detailDestination.id].length}
+                </Text>
+              </View>
+
+              {reviews[detailDestination.id].map((review) => (
+                <ReviewCard
+                  key={review.id}
+                  review={review}
+                />
+              ))}
+            </View>
+          )}
+
           {/* Spacer untuk bottom button */}
           <View style={styles.spacer} />
         </View>
@@ -273,20 +294,13 @@ export default function DetailScreen({ route }) {
           },
         ]}
       >
+        {/* Tulis Review Button - Full Width */}
         <TouchableOpacity
-          style={styles.saveButton}
-          onPress={toggleSave}
+          style={styles.reviewButton}
+          onPress={() => navigation.navigate('AddReview')}
           activeOpacity={0.8}
         >
-          <Bookmark
-            size={20}
-            color={colors.white}
-            fill={colors.white}
-            style={{ marginRight: 8 }}
-          />
-          <Text style={styles.saveButtonText}>
-            {isSaved ? 'Sudah Disimpan' : 'Simpan ke Rencana'}
-          </Text>
+          <Text style={styles.reviewButtonText}>Tulis Review</Text>
         </TouchableOpacity>
       </Animated.View>
     </SafeAreaView>
@@ -523,6 +537,25 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: colors.chipText,
   },
+  // Reviews section dengan list ulasan
+  reviewsSection: {
+    marginBottom: 16,
+  },
+  reviewsHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  reviewsCount: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: colors.accent,
+    backgroundColor: colors.accentLight,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 12,
+  },
   // Spacer untuk mengakomodasi floating button di bawah.
   spacer: {
     height: 80,
@@ -539,18 +572,18 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: colors.border,
     flexDirection: 'row',
+    gap: 12,
   },
-  // Tombol "Simpan ke Rencana" yang melekat di bawah dengan full width.
-  saveButton: {
+  // Tombol "Tulis Review" di bottom bar (full width).
+  reviewButton: {
     flex: 1,
-    backgroundColor: colors.primary,
+    backgroundColor: colors.accent,
     paddingVertical: 14,
     borderRadius: 8,
-    flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
   },
-  saveButtonText: {
+  reviewButtonText: {
     fontSize: 14,
     fontWeight: '700',
     color: colors.white,

@@ -24,6 +24,7 @@ import { colors } from '../../assets/theme';
 export default function ProfileScreen() {
   const navigation = useNavigation();
   const menuItems = [
+    { id: 'password', label: 'Ganti Password', icon: Settings, route: 'ChangePassword' },
     { id: 'saved', label: 'Destinasi Tersimpan', icon: Heart, route: 'Saved' },
     { id: 'achievements', label: 'Pencapaian', icon: Award, route: 'Achievement' },
     { id: 'settings', label: 'Pengaturan', icon: Settings, route: 'Settings' },
@@ -74,7 +75,11 @@ export default function ProfileScreen() {
             </View>
           </View>
 
-          <TouchableOpacity style={styles.editButton} activeOpacity={0.8}>
+          <TouchableOpacity 
+            style={styles.editButton} 
+            activeOpacity={0.8}
+            onPress={() => navigation.navigate('EditProfile')}
+          >
             <Text style={styles.editButtonText}>Edit Profil</Text>
           </TouchableOpacity>
         </View>
