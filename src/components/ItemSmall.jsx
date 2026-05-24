@@ -1,5 +1,5 @@
-import React from 'react';
-import { StyleSheet, Text, View, TouchableOpacity } from 'react-native';
+import React, { useRef } from 'react';
+import { StyleSheet, Text, View, TouchableOpacity, Animated } from 'react-native';
 import { Image } from 'expo-image';
 import { CalendarDays, MessageCircle, Bookmark } from 'lucide-react-native';
 
@@ -10,6 +10,28 @@ export default function ItemSmall({
   isBookmarked = false,
   onPress = () => {},
 }) {
+  // ===== ANIMASI: Scale Animation untuk Bookmark Button =====
+  // Button akan scale up saat di-press
+  const bookmarkScaleRef = useRef(new Animated.Value(1)).current;
+
+  const handleBookmarkPress = () => {
+    // Trigger scale animation - OPTIMIZED
+    Animated.sequence([
+      Animated.timing(bookmarkScaleRef, {
+        toValue: 1.15, // Kurangi dari 1.2 ke 1.15 (lebih halus)
+        duration: 100, // Kurangi dari 150ms ke 100ms
+        useNativeDriver: true,
+      }),
+      Animated.timing(bookmarkScaleRef, {
+        toValue: 1,
+        duration: 100, // Kurangi dari 150ms ke 100ms
+        useNativeDriver: true,
+      }),
+    ]).start();
+
+    // Trigger callback
+    onPress();
+  };
   return (
     <View style={styles.card}>
       <Image source={item.image} style={styles.image} contentFit="cover" />
@@ -18,14 +40,24 @@ export default function ItemSmall({
           <View style={styles.metaBadge}>
             <Text style={styles.metaBadgeText}>{item.category}</Text>
           </View>
-          <TouchableOpacity onPress={onPress} style={styles.bookmarkButton}>
-            <Bookmark
-              size={16}
-              color={isBookmarked ? colors.primary : colors.textSecondary}
-              fill={isBookmarked ? colors.primary : 'none'}
-              strokeWidth={2}
-            />
-          </TouchableOpacity>
+          {/* ===== ANIMASI: Bookmark Button dengan Scale Effect ===== */}
+          <Animated.View
+            style={[
+              styles.bookmarkButton,
+              {
+                transform: [{ scale: bookmarkScaleRef }],
+              },
+            ]}
+          >
+            <TouchableOpacity onPress={handleBookmarkPress}>
+              <Bookmark
+                size={16}
+                color={isBookmarked ? colors.primary : colors.textSecondary}
+                fill={isBookmarked ? colors.primary : 'none'}
+                strokeWidth={2}
+              />
+            </TouchableOpacity>
+          </Animated.View>
         </View>
         <Text style={styles.title} numberOfLines={2}>
           {item.title}

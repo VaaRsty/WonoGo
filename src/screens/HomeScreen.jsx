@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import {
   StatusBar,
   StyleSheet,
@@ -6,6 +6,7 @@ import {
   View,
   ScrollView,
   TouchableOpacity,
+  Animated,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Cloud } from 'lucide-react-native';
@@ -32,6 +33,9 @@ export default function HomeScreen() {
   const [bookmarkedIds, setBookmarkedIds] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState('all');
 
+  // ===== ANIMASI: Spring Animation untuk Kategori Cards =====
+  const categoryScaleRef = useRef(new Animated.Value(1)).current;
+
   const filteredDestinations = useMemo(() => {
     if (selectedCategory === 'all') {
       return destinations;
@@ -48,6 +52,25 @@ export default function HomeScreen() {
     setBookmarkedIds((prev) =>
       prev.includes(id) ? prev.filter((bid) => bid !== id) : [...prev, id]
     );
+  };
+
+  // ===== ANIMASI: Handle Category Press dengan Spring Effect =====
+  const handleCategoryPress = (catId) => {
+    Animated.sequence([
+      Animated.timing(categoryScaleRef, {
+        toValue: 1.08,
+        duration: 80,
+        useNativeDriver: true,
+      }),
+      Animated.spring(categoryScaleRef, {
+        toValue: 1,
+        friction: 6,
+        tension: 50,
+        useNativeDriver: true,
+      }),
+    ]).start();
+    
+    setSelectedCategory(catId);
   };
 
   return (
@@ -105,23 +128,35 @@ export default function HomeScreen() {
           <Text style={styles.sectionTitle}>Jelajahi Kategori</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.categoryContainer}>
             {CATEGORIES.map((cat) => (
-              <TouchableOpacity
+              <Animated.View
                 key={cat.id}
                 style={[
-                  styles.categoryCard,
-                  selectedCategory === cat.id && styles.categoryCardActive,
+                  {
+                    transform: [
+                      {
+                        scale: selectedCategory === cat.id ? categoryScaleRef : 1,
+                      },
+                    ],
+                  },
                 ]}
-                onPress={() => setSelectedCategory(cat.id)}
               >
-                <Text
+                <TouchableOpacity
                   style={[
-                    styles.categoryText,
-                    selectedCategory === cat.id && styles.categoryTextActive,
+                    styles.categoryCard,
+                    selectedCategory === cat.id && styles.categoryCardActive,
                   ]}
+                  onPress={() => handleCategoryPress(cat.id)}
                 >
-                  {cat.label}
-                </Text>
-              </TouchableOpacity>
+                  <Text
+                    style={[
+                      styles.categoryText,
+                      selectedCategory === cat.id && styles.categoryTextActive,
+                    ]}
+                  >
+                    {cat.label}
+                  </Text>
+                </TouchableOpacity>
+              </Animated.View>
             ))}
           </ScrollView>
         </View>

@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
+import { useNavigation } from '@react-navigation/native';
 import {
   Settings,
   LogOut,
@@ -21,12 +22,22 @@ import { profileData } from '../data/profiledata';
 import { colors } from '../../assets/theme';
 
 export default function ProfileScreen() {
+  const navigation = useNavigation();
   const menuItems = [
-    { id: 'saved', label: 'Destinasi Tersimpan', icon: Heart },
-    { id: 'achievements', label: 'Pencapaian', icon: Award },
-    { id: 'settings', label: 'Pengaturan', icon: Settings },
-    { id: 'logout', label: 'Keluar', icon: LogOut },
+    { id: 'saved', label: 'Destinasi Tersimpan', icon: Heart, route: 'Saved' },
+    { id: 'achievements', label: 'Pencapaian', icon: Award, route: 'Achievement' },
+    { id: 'settings', label: 'Pengaturan', icon: Settings, route: 'Settings' },
+    { id: 'logout', label: 'Keluar', icon: LogOut, route: null },
   ];
+
+  const handleMenuPress = (item) => {
+    if (item.route) {
+      navigation.navigate(item.route);
+    } else if (item.id === 'logout') {
+      // Tambahkan logout logic di sini jika diperlukan
+      alert('Fitur logout akan diimplementasikan');
+    }
+  };
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -78,6 +89,7 @@ export default function ProfileScreen() {
                 key={item.id}
                 style={styles.menuItem}
                 activeOpacity={0.7}
+                onPress={() => handleMenuPress(item)}
               >
                 <View style={styles.menuItemContent}>
                   <Icon size={18} color={colors.primary} />

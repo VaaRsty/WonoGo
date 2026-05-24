@@ -5,24 +5,120 @@ import {
   Text,
   View,
   ScrollView,
+  TouchableOpacity,
+  TextInput,
+  Modal,
+  FlatList,
+  Animated,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import {
+  Plus,
+  ChevronDown,
+  Clock,
+  MapPin,
+  Trash2,
+  Calendar,
+  Edit2,
+} from 'lucide-react-native';
 
 import { destinations } from '../data/destinations';
 import { colors } from '../../assets/theme';
 import ItemBookmark from '../components/ItemBookmark';
 
+/**
+ * ItineraryScreen - Rencana Perjalanan dengan Planning Lengkap
+ * Support multiple trips dengan tanggal, waktu kunjung, dan durasi
+ */
 export default function ItineraryScreen() {
-  const [savedDestinations, setSavedDestinations] = useState([
-    destinations[0],
-    destinations[2],
-    destinations[4],
+  const [trips, setTrips] = useState([
+    {
+      id: 1,
+      name: 'Trip Yogyakarta',
+      startDate: '2026-06-15',
+      endDate: '2026-06-17',
+      destinations: [
+        {
+          ...destinations[0],
+          visitTime: '06:00',
+          duration: 180, // minutes
+          order: 1,
+        },
+        {
+          ...destinations[2],
+          visitTime: '10:30',
+          duration: 120,
+          order: 2,
+        },
+        {
+          ...destinations[4],
+          visitTime: '14:00',
+          duration: 90,
+          order: 3,
+        },
+      ],
+    },
   ]);
 
-  const removeFromItinerary = (id) => {
-    setSavedDestinations((prev) =>
-      prev.filter((dest) => dest.id !== id)
+  const [expandedTrip, setExpandedTrip] = useState(1);
+  const [showNewTripModal, setShowNewTripModal] = useState(false);
+  const [newTripName, setNewTripName] = useState('');
+  const [selectedDate, setSelectedDate] = useState('2026-06-15');
+
+  const createNewTrip = () => {
+    if (newTripName.trim()) {
+      const newTrip = {
+        id: Math.max(...trips.map((t) => t.id), 0) + 1,
+        name: newTripName,
+        startDate: selectedDate,
+        endDate: selectedDate,
+        destinations: [],
+      };
+      setTrips([...trips, newTrip]);
+      setNewTripName('');
+      setShowNewTripModal(false);
+    }
+  };
+
+  const removeFromTrip = (tripId, destId) => {
+    setTrips(
+      trips.map((trip) =>
+        trip.id === tripId
+          ? {
+              ...trip,
+              destinations: trip.destinations.filter((d) => d.id !== destId),
+            }
+          : trip
+      )
     );
+  };
+
+  const deleteTrip = (tripId) => {
+    setTrips(trips.filter((trip) => trip.id !== tripId));
+    if (expandedTrip === tripId) {
+      setExpandedTrip(trips[0]?.id || null);
+    }
+  };
+
+  const getTotalDuration = (destinations) => {
+    return destinations.reduce((sum, dest) => sum + (dest.duration || 0), 0);
+  };
+
+  const formatDuration = (minutes) => {
+    const hours = Math.floor(minutes / 60);
+    const mins = minutes % 60;
+    return `${hours}h ${mins}m`;
+  };
+
+  const getNextDestinationTime = (index, destinations) => {
+    if (index === 0) return destinations[0]?.visitTime || '--:--';
+    const prev = destinations[index - 1];
+    const prevHour = parseInt(prev.visitTime.split(':')[0]);
+    const prevMin = parseInt(prev.visitTime.split(':')[1]);
+    const totalMin = prevHour * 60 + prevMin + (prev.duration || 0);
+    const nextHour = Math.floor(totalMin / 60);
+    const nextMin = totalMin % 60;
+    return `${String(nextHour).padStart(2, '0')}:${String(nextMin).padStart(2, '0')}`;
   };
 
   return (
@@ -32,38 +128,224 @@ export default function ItineraryScreen() {
       <View style={styles.container}>
         {/* Header */}
         <View style={styles.header}>
-          <Text style={styles.title}>Rencana Perjalanan</Text>
-          <Text style={styles.subtitle}>
-            {savedDestinations.length} tempat disimpan
-          </Text>
+          <View style={styles.headerTop}>
+            <View>
+              <Text style={styles.title}>Rencana Perjalanan</Text>
+              <Text style={styles.subtitle}>{trips.length} trip direncanakan</Text>
+            </View>
+            <TouchableOpacity
+              style={styles.addButton}
+              onPress={() => setShowNewTripModal(true)}
+              activeOpacity={0.7}
+            >
+              <Plus size={20} color={colors.white} strokeWidth={2.5} />
+            </TouchableOpacity>
+          </View>
         </View>
 
-        {/* Daftar */}
+        {/* Trip List */}
         <ScrollView
           style={styles.listContainer}
           showsVerticalScrollIndicator={false}
+          bounces={false}
         >
-          {savedDestinations.length > 0 ? (
+          {trips.length > 0 ? (
             <>
-              {savedDestinations.map((item) => (
-                <ItemBookmark
-                  key={item.id}
-                  item={item}
-                  onDelete={removeFromItinerary}
-                  compact={true}
-                />
+              {trips.map((trip) => (
+                <View key={trip.id} style={styles.tripCard}>
+                  {/* Trip Header */}
+                  <TouchableOpacity
+                    style={styles.tripHeader}
+                    onPress={() =>
+                      setExpandedTrip(expandedTrip === trip.id ? null : trip.id)
+                    }
+                    activeOpacity={0.7}
+                  >
+                    <View style={styles.tripHeaderLeft}>
+                      <View>
+                        <Text style={styles.tripName}>{trip.name}</Text>
+                        <View style={styles.tripDateRow}>
+                          <Calendar size={12} color={colors.textSecondary} />
+                          <Text style={styles.tripDate}>
+                            {trip.startDate === trip.endDate
+                              ? trip.startDate
+                              : `${trip.startDate} - ${trip.endDate}`}
+                          </Text>
+                        </View>
+                      </View>
+                    </View>
+                    <View style={styles.tripStats}>
+                      <View style={styles.statItem}>
+                        <Text style={styles.statNumber}>
+                          {trip.destinations.length}
+                        </Text>
+                        <Text style={styles.statLabel}>tempat</Text>
+                      </View>
+                      <ChevronDown
+                        size={20}
+                        color={colors.textSecondary}
+                        style={{
+                          transform: [
+                            {
+                              rotate:
+                                expandedTrip === trip.id ? '180deg' : '0deg',
+                            },
+                          ],
+                        }}
+                      />
+                    </View>
+                  </TouchableOpacity>
+
+                  {/* Trip Details - Expanded */}
+                  {expandedTrip === trip.id && (
+                    <View style={styles.tripContent}>
+                      {/* Duration Summary */}
+                      {trip.destinations.length > 0 && (
+                        <View style={styles.durationSummary}>
+                          <Clock size={14} color={colors.primary} />
+                          <Text style={styles.durationText}>
+                            Total: {formatDuration(getTotalDuration(trip.destinations))}
+                          </Text>
+                        </View>
+                      )}
+
+                      {/* Destinations List */}
+                      {trip.destinations.length > 0 ? (
+                        <View style={styles.destinationsList}>
+                          {trip.destinations
+                            .sort((a, b) => a.order - b.order)
+                            .map((dest, index) => (
+                              <View key={dest.id} style={styles.itineraryItem}>
+                                {/* Timeline Connector */}
+                                {index < trip.destinations.length - 1 && (
+                                  <View style={styles.timelineConnector} />
+                                )}
+
+                                <View style={styles.itineraryContent}>
+                                  {/* Time Badge */}
+                                  <View style={styles.timeBadge}>
+                                    <Clock size={12} color={colors.primary} />
+                                    <Text style={styles.timeText}>
+                                      {dest.visitTime}
+                                    </Text>
+                                  </View>
+
+                                  {/* Destination Info */}
+                                  <TouchableOpacity
+                                    style={styles.destInfo}
+                                    activeOpacity={0.7}
+                                  >
+                                    <View style={styles.destNameRow}>
+                                      <Text style={styles.destName}>
+                                        {dest.name}
+                                      </Text>
+                                      <Text style={styles.destDuration}>
+                                        {formatDuration(dest.duration)}
+                                      </Text>
+                                    </View>
+                                    <View style={styles.destLocationRow}>
+                                      <MapPin
+                                        size={12}
+                                        color={colors.textSecondary}
+                                      />
+                                      <Text style={styles.destLocation}>
+                                        {dest.location}
+                                      </Text>
+                                    </View>
+                                  </TouchableOpacity>
+
+                                  {/* Delete Button */}
+                                  <TouchableOpacity
+                                    onPress={() => removeFromTrip(trip.id, dest.id)}
+                                    style={styles.deleteBtn}
+                                    activeOpacity={0.7}
+                                  >
+                                    <Trash2 size={14} color={colors.danger} />
+                                  </TouchableOpacity>
+                                </View>
+                              </View>
+                            ))}
+                        </View>
+                      ) : (
+                        <View style={styles.emptyDestinations}>
+                          <Text style={styles.emptyText}>
+                            Belum ada destinasi di trip ini
+                          </Text>
+                          <Text style={styles.emptySubtext}>
+                            Tambahkan dari halaman Explore atau Beranda
+                          </Text>
+                        </View>
+                      )}
+
+                      {/* Delete Trip Button */}
+                      <TouchableOpacity
+                        onPress={() => deleteTrip(trip.id)}
+                        style={styles.deleteTripBtn}
+                        activeOpacity={0.7}
+                      >
+                        <Trash2 size={16} color={colors.danger} />
+                        <Text style={styles.deleteTripBtnText}>Hapus Trip</Text>
+                      </TouchableOpacity>
+                    </View>
+                  )}
+                </View>
               ))}
             </>
           ) : (
             <View style={styles.emptyState}>
-              <Text style={styles.emptyStateTitle}>Rencana Kosong</Text>
+              <Text style={styles.emptyStateTitle}>Belum Ada Rencana</Text>
               <Text style={styles.emptyStateText}>
-                Mulai jelajahi dan simpan destinasi favorit
+                Buat rencana perjalanan baru dan mulai tambahkan destinasi
               </Text>
             </View>
           )}
+          <View style={styles.spacer} />
         </ScrollView>
       </View>
+
+      {/* New Trip Modal */}
+      <Modal
+        visible={showNewTripModal}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setShowNewTripModal(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            <Text style={styles.modalTitle}>Buat Rencana Baru</Text>
+
+            <TextInput
+              style={styles.modalInput}
+              placeholder="Nama trip (contoh: Liburan Yogyakarta)"
+              placeholderTextColor={colors.textSecondary}
+              value={newTripName}
+              onChangeText={setNewTripName}
+            />
+
+            <View style={styles.modalDateRow}>
+              <Text style={styles.modalLabel}>Tanggal Mulai</Text>
+              <Text style={styles.modalDate}>{selectedDate}</Text>
+            </View>
+
+            <View style={styles.modalButtons}>
+              <TouchableOpacity
+                style={[styles.modalButton, styles.modalButtonCancel]}
+                onPress={() => setShowNewTripModal(false)}
+                activeOpacity={0.7}
+              >
+                <Text style={styles.modalButtonCancelText}>Batal</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.modalButton, styles.modalButtonCreate]}
+                onPress={createNewTrip}
+                activeOpacity={0.7}
+              >
+                <Text style={styles.modalButtonCreateText}>Buat</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }
@@ -83,22 +365,213 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.border,
     backgroundColor: colors.white,
   },
+  headerTop: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+  },
   title: {
     fontSize: 20,
     fontWeight: '700',
     color: colors.textPrimary,
-    marginBottom: 8,
-    letterSpacing: 0.3,
+    marginBottom: 4,
   },
   subtitle: {
     fontSize: 13,
     color: colors.textSecondary,
     fontWeight: '500',
   },
+  addButton: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: colors.primary,
+    justifyContent: 'center',
+    alignItems: 'center',
+    elevation: 2,
+  },
   listContainer: {
     flex: 1,
     paddingHorizontal: 16,
-    paddingVertical: 16,
+    paddingVertical: 12,
+  },
+  tripCard: {
+    backgroundColor: colors.white,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: colors.border,
+    marginBottom: 12,
+    overflow: 'hidden',
+  },
+  tripHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 12,
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+  },
+  tripHeaderLeft: {
+    flex: 1,
+  },
+  tripName: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: colors.textPrimary,
+    marginBottom: 4,
+  },
+  tripDateRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  tripDate: {
+    fontSize: 11,
+    color: colors.textSecondary,
+    fontWeight: '500',
+  },
+  tripStats: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  statItem: {
+    alignItems: 'center',
+  },
+  statNumber: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: colors.primary,
+  },
+  statLabel: {
+    fontSize: 10,
+    color: colors.textSecondary,
+    marginTop: 2,
+  },
+  tripContent: {
+    paddingHorizontal: 12,
+    paddingVertical: 12,
+  },
+  durationSummary: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.bgLight,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    borderRadius: 8,
+    marginBottom: 12,
+    gap: 6,
+  },
+  durationText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: colors.textPrimary,
+  },
+  destinationsList: {
+    marginBottom: 12,
+  },
+  itineraryItem: {
+    flexDirection: 'row',
+    marginBottom: 12,
+  },
+  timelineConnector: {
+    width: 2,
+    height: 60,
+    backgroundColor: colors.primary,
+    position: 'absolute',
+    left: 16,
+    top: 32,
+  },
+  itineraryContent: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  timeBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.primary,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 6,
+    gap: 4,
+    minWidth: 60,
+  },
+  timeText: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: colors.white,
+  },
+  destInfo: {
+    flex: 1,
+    backgroundColor: colors.bgLight,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    borderRadius: 8,
+  },
+  destNameRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 4,
+  },
+  destName: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: colors.textPrimary,
+    flex: 1,
+  },
+  destDuration: {
+    fontSize: 10,
+    fontWeight: '600',
+    color: colors.primary,
+    marginLeft: 4,
+  },
+  destLocationRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  destLocation: {
+    fontSize: 10,
+    color: colors.textSecondary,
+    flex: 1,
+  },
+  deleteBtn: {
+    padding: 6,
+  },
+  emptyDestinations: {
+    alignItems: 'center',
+    paddingVertical: 20,
+    backgroundColor: colors.bgLight,
+    borderRadius: 8,
+    marginBottom: 12,
+  },
+  emptyText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: colors.textSecondary,
+    marginBottom: 4,
+  },
+  emptySubtext: {
+    fontSize: 10,
+    color: colors.textSecondary,
+  },
+  deleteTripBtn: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: 10,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+    gap: 6,
+  },
+  deleteTripBtnText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: colors.danger,
   },
   emptyState: {
     flex: 1,
@@ -115,5 +588,86 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: colors.textSecondary,
     textAlign: 'center',
+    paddingHorizontal: 20,
+  },
+  spacer: {
+    height: 20,
+  },
+  // Modal Styles
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  modalContent: {
+    backgroundColor: colors.white,
+    borderRadius: 16,
+    padding: 20,
+    width: '85%',
+    elevation: 5,
+  },
+  modalTitle: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: colors.textPrimary,
+    marginBottom: 16,
+  },
+  modalInput: {
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    fontSize: 13,
+    color: colors.textPrimary,
+    marginBottom: 16,
+  },
+  modalDateRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    backgroundColor: colors.bgLight,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderRadius: 8,
+    marginBottom: 16,
+  },
+  modalLabel: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: colors.textSecondary,
+  },
+  modalDate: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: colors.primary,
+  },
+  modalButtons: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  modalButton: {
+    flex: 1,
+    paddingVertical: 12,
+    borderRadius: 8,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  modalButtonCancel: {
+    backgroundColor: colors.bgLight,
+  },
+  modalButtonCancelText: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: colors.textPrimary,
+  },
+  modalButtonCreate: {
+    backgroundColor: colors.primary,
+  },
+  modalButtonCreateText: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: colors.white,
   },
 });

@@ -14,6 +14,7 @@ export const colors = {
   chipText: '#1B5E20',
   ratingBg: '#FFF8E1',
   overlay: 'rgba(16, 34, 26, 0.35)',
+  danger: '#DC2626',
 };
 
 export default colors;

@@ -15,6 +15,9 @@ import ExploreScreen from '../screens/ExploreScreen';
 import ItineraryScreen from '../screens/ItineraryScreen';
 import ProfileScreen from '../screens/ProfileScreen';
 import DetailScreen from '../screens/DetailScreen';
+import SavedScreen from '../screens/SavedScreen';
+import AchievementScreen from '../screens/AchievementScreen';
+import SettingsScreen from '../screens/SettingsScreen';
 
 import { colors } from '../../assets/theme';
 
@@ -172,6 +175,33 @@ export const Router = () => {
           options={{
             presentation: 'card',
             animationEnabled: true,
+          }}
+        />
+
+        {/* Stack untuk halaman destinasi tersimpan */}
+        <Stack.Screen
+          name="Saved"
+          component={SavedScreen}
+          options={{
+            headerShown: false,
+          }}
+        />
+
+        {/* Stack untuk halaman pencapaian */}
+        <Stack.Screen
+          name="Achievement"
+          component={AchievementScreen}
+          options={{
+            headerShown: false,
+          }}
+        />
+
+        {/* Stack untuk halaman pengaturan */}
+        <Stack.Screen
+          name="Settings"
+          component={SettingsScreen}
+          options={{
+            headerShown: false,
           }}
         />
       </Stack.Navigator>

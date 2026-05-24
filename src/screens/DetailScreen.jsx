@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import {
   StatusBar,
   StyleSheet,
@@ -7,6 +7,7 @@ import {
   ScrollView,
   TouchableOpacity,
   Dimensions,
+  Animated,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
@@ -37,6 +38,49 @@ export default function DetailScreen({ route }) {
   
   const [isSaved, setIsSaved] = useState(false);
 
+  // ===== ANIMASI: Inisialisasi nilai scroll untuk menggerakkan header dan bottom bar =====
+  // Menggunakan useRef agar Animated.Value tetap stabil dan tidak memicu re-render
+  const scrollY = useRef(new Animated.Value(0)).current;
+  
+  // ===== ANIMASI: Opacity untuk efek fade-in saat halaman pertama kali dibuka =====
+  // Ini akan dijalankan saat component mount menggunakan useEffect
+  const fadeInOpacity = useRef(new Animated.Value(0)).current;
+
+  // ===== ANIMASI: Hitung posisi header berdasarkan scroll =====
+  // Header akan bergeser ke atas ketika pengguna scroll ke bawah
+  const headerTranslateY = scrollY.interpolate({
+    inputRange: [0, 100],
+    outputRange: [0, -80], // Header bergeser ke atas (-80) saat scroll mencapai 100
+    extrapolate: 'clamp',
+  });
+
+  // ===== ANIMASI: Hitung posisi bottom bar berdasarkan scroll =====
+  // Bottom bar akan bergeser ke bawah ketika pengguna scroll ke bawah
+  const bottomBarTranslateY = scrollY.interpolate({
+    inputRange: [0, 100],
+    outputRange: [0, 80], // Bottom bar bergeser ke bawah (80) saat scroll mencapai 100
+    extrapolate: 'clamp',
+  });
+
+  // ===== ANIMASI: Parallax Scroll untuk Hero Image =====
+  // Hero image bergerak lebih lambat dari konten (depth effect)
+  // Saat user scroll ke bawah, image tetap lebih visible (slower movement)
+  const parallaxTranslateY = scrollY.interpolate({
+    inputRange: [0, 150], // Kurangi dari 200 ke 150 (lebih responsive)
+    outputRange: [0, -50], // Kurangi dari -60 ke -50 (lebih subtle)
+    extrapolate: 'clamp',
+  });
+
+  // ===== ANIMASI: Jalankan fade-in animation saat component mount =====
+  // Menggunakan Animated.timing untuk smooth fade-in effect - OPTIMIZED
+  useEffect(() => {
+    Animated.timing(fadeInOpacity, {
+      toValue: 1,
+      duration: 400, // Kurangi dari 600ms ke 400ms (lebih responsive)
+      useNativeDriver: true,
+    }).start();
+  }, [fadeInOpacity]);
+
   // Mencari destinasi berdasarkan ID dari route parameters
   const detailDestination = useMemo(() => {
     const id = route?.params?.destinationId;
@@ -57,16 +101,47 @@ export default function DetailScreen({ route }) {
     <SafeAreaView style={styles.safeArea}>
       <StatusBar barStyle="dark-content" backgroundColor={colors.bgLight} />
 
-      <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
+      <Animated.ScrollView
+        style={styles.container}
+        showsVerticalScrollIndicator={false}
+        // ===== ANIMASI: Tangkap posisi scroll vertikal =====
+        // Menggunakan Animated.event untuk mengirimkan nilai scroll ke scrollY
+        // nativeDriver: true memindahkan kalkulasi ke GPU untuk performa lebih baik
+        onScroll={Animated.event(
+          [{ nativeEvent: { contentOffset: { y: scrollY } } }],
+          { useNativeDriver: true }
+        )}
+        scrollEventThrottle={16} // Kirim event setiap 16ms untuk smooth animation
+      >
         {/* Gambar Lokasi Penuh di Atas */}
-        <Image
-          source={detailDestination.image}
-          style={styles.heroImage}
-          contentFit="cover"
-        />
+        {/* ===== ANIMASI: Parallax Scroll Effect ===== */}
+        {/* Hero image bergerak lebih lambat saat scroll (depth effect) */}
+        <Animated.View
+          style={[
+            {
+              opacity: fadeInOpacity, // Terapkan fade-in effect pada gambar
+              transform: [{ translateY: parallaxTranslateY }], // Parallax effect
+            },
+          ]}
+        >
+          <Image
+            source={detailDestination.image}
+            style={styles.heroImage}
+            contentFit="cover"
+          />
+        </Animated.View>
 
-        {/* Overlay Header dengan Back dan Share Button */}
-        <View style={styles.headerOverlay}>
+        {/* ===== ANIMASI: Animated View untuk Header yang bergerak ke atas ===== */}
+        {/* Header akan hilang saat pengguna membaca konten dengan scroll ke bawah */}
+        <Animated.View
+          style={[
+            styles.headerOverlay,
+            {
+              // Terapkan transform translateY berdasarkan interpolasi scrollY
+              transform: [{ translateY: headerTranslateY }],
+            },
+          ]}
+        >
           <TouchableOpacity
             style={styles.backButton}
             onPress={() => navigation.goBack()}
@@ -76,7 +151,7 @@ export default function DetailScreen({ route }) {
           <TouchableOpacity style={styles.shareButton}>
             <Share2 size={20} color={colors.white} />
           </TouchableOpacity>
-        </View>
+        </Animated.View>
 
         {/* Container Konten Utama */}
         <View style={styles.contentContainer}>
@@ -185,10 +260,19 @@ export default function DetailScreen({ route }) {
           {/* Spacer untuk bottom button */}
           <View style={styles.spacer} />
         </View>
-      </ScrollView>
+      </Animated.ScrollView>
 
-      {/* Tombol "Simpan ke Rencana" Melekat di Bawah */}
-      <View style={styles.floatingButtonContainer}>
+      {/* ===== ANIMASI: Animated View untuk Bottom Bar yang bergerak ke bawah ===== */}
+      {/* Bottom bar akan hilang saat pengguna membaca konten dengan scroll ke bawah */}
+      <Animated.View
+        style={[
+          styles.floatingButtonContainer,
+          {
+            // Terapkan transform translateY berdasarkan interpolasi scrollY
+            transform: [{ translateY: bottomBarTranslateY }],
+          },
+        ]}
+      >
         <TouchableOpacity
           style={styles.saveButton}
           onPress={toggleSave}
@@ -204,7 +288,7 @@ export default function DetailScreen({ route }) {
             {isSaved ? 'Sudah Disimpan' : 'Simpan ke Rencana'}
           </Text>
         </TouchableOpacity>
-      </View>
+      </Animated.View>
     </SafeAreaView>
   );
 }
