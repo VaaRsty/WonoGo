@@ -1,20 +1,13 @@
-import React from 'react';
-import {
-  StyleSheet,
-  View,
-  TextInput,
-  Pressable,
-} from 'react-native';
-import { X, Search } from 'lucide-react-native';
+import { Search, X } from "lucide-react-native";
+import { Pressable, StyleSheet, TextInput, View } from "react-native";
 
-import { colors } from '../../assets/theme';
+import { colors } from "../../assets/theme";
 
 /**
  * SearchBar - Komponen search input dengan fitur clear
  * Menerima props searchPhrase dan setSearchPhrase untuk manage state
  */
 export default function SearchBar({ searchPhrase, setSearchPhrase }) {
-  
   /**
    * Callback untuk menangani perubahan teks di TextInput
    * Memperbarui state searchPhrase setiap kali user mengetik
@@ -28,7 +21,7 @@ export default function SearchBar({ searchPhrase, setSearchPhrase }) {
    * Dipicu saat user menekan tombol clear (X)
    */
   const handleClearSearch = () => {
-    setSearchPhrase('');
+    setSearchPhrase("");
   };
 
   return (
@@ -38,21 +31,11 @@ export default function SearchBar({ searchPhrase, setSearchPhrase }) {
         <Search size={18} color={colors.textSecondary} />
 
         {/* TextInput untuk menerima input pencarian dari user */}
-        <TextInput
-          style={styles.searchInput}
-          placeholder="Cari destinasi..."
-          placeholderTextColor={colors.textSecondary}
-          value={searchPhrase}
-          onChangeText={handleChangeText}
-          autoFocus={true}
-        />
+        <TextInput style={styles.searchInput} placeholder="Cari destinasi..." placeholderTextColor={colors.textSecondary} value={searchPhrase} onChangeText={handleChangeText} autoFocus={true} />
 
         {/* Icon clear (X) - tampil kondisional jika ada text terisi */}
         {searchPhrase.length > 0 && (
-          <Pressable
-            style={styles.clearButton}
-            onPress={handleClearSearch}
-          >
+          <Pressable style={styles.clearButton} onPress={handleClearSearch}>
             <X size={18} color={colors.textSecondary} />
           </Pressable>
         )}
@@ -67,8 +50,8 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   searchBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     backgroundColor: colors.white,
     paddingHorizontal: 12,
     paddingVertical: 10,
@@ -81,7 +64,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 13,
     color: colors.textPrimary,
-    fontWeight: '400',
+    fontWeight: "400",
   },
   clearButton: {
     padding: 4,

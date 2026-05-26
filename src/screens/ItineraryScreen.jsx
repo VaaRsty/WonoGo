@@ -1,30 +1,10 @@
-import React, { useState } from 'react';
-import {
-  StatusBar,
-  StyleSheet,
-  Text,
-  View,
-  ScrollView,
-  TouchableOpacity,
-  TextInput,
-  Modal,
-  FlatList,
-  Animated,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import {
-  Plus,
-  ChevronDown,
-  Clock,
-  MapPin,
-  Trash2,
-  Calendar,
-  Edit2,
-} from 'lucide-react-native';
+import { Calendar, ChevronDown, Clock, Edit2, MapPin, Plus, Trash2 } from "lucide-react-native";
+import { useState } from "react";
+import { FlatList, Modal, ScrollView, StatusBar, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
-import { destinations } from '../data/destinations';
-import { colors } from '../../assets/theme';
-import ItemBookmark from '../components/ItemBookmark';
+import { colors } from "../../assets/theme";
+import { destinations } from "../data/destinations";
 
 /**
  * ItineraryScreen - Rencana Perjalanan dengan Planning Lengkap
@@ -34,25 +14,25 @@ export default function ItineraryScreen() {
   const [trips, setTrips] = useState([
     {
       id: 1,
-      name: 'Trip Wonosobo',
-      startDate: '2026-06-15',
-      endDate: '2026-06-17',
+      name: "Trip Wonosobo",
+      startDate: "2026-06-15",
+      endDate: "2026-06-17",
       destinations: [
         {
           ...destinations[0],
-          visitTime: '06:00',
+          visitTime: "06:00",
           duration: 180, // minutes
           order: 1,
         },
         {
           ...destinations[2],
-          visitTime: '10:30',
+          visitTime: "10:30",
           duration: 120,
           order: 2,
         },
         {
           ...destinations[4],
-          visitTime: '14:00',
+          visitTime: "14:00",
           duration: 90,
           order: 3,
         },
@@ -62,16 +42,16 @@ export default function ItineraryScreen() {
 
   const [expandedTrip, setExpandedTrip] = useState(1);
   const [showNewTripModal, setShowNewTripModal] = useState(false);
-  const [newTripName, setNewTripName] = useState('');
-  const [selectedDate, setSelectedDate] = useState('2026-06-15');
+  const [newTripName, setNewTripName] = useState("");
+  const [selectedDate, setSelectedDate] = useState("2026-06-15");
   const [showAddDestinationModal, setShowAddDestinationModal] = useState(false);
   const [selectedTripId, setSelectedTripId] = useState(null);
   const [showEditDestinationModal, setShowEditDestinationModal] = useState(false);
   const [editingDestination, setEditingDestination] = useState(null);
   const [editingTripId, setEditingTripId] = useState(null);
-  const [searchDestination, setSearchDestination] = useState('');
-  const [editTime, setEditTime] = useState('06:00');
-  const [editDuration, setEditDuration] = useState('60');
+  const [searchDestination, setSearchDestination] = useState("");
+  const [editTime, setEditTime] = useState("06:00");
+  const [editDuration, setEditDuration] = useState("60");
 
   const createNewTrip = () => {
     if (newTripName.trim()) {
@@ -83,7 +63,7 @@ export default function ItineraryScreen() {
         destinations: [],
       };
       setTrips([...trips, newTrip]);
-      setNewTripName('');
+      setNewTripName("");
       setShowNewTripModal(false);
     }
   };
@@ -96,8 +76,8 @@ export default function ItineraryScreen() {
               ...trip,
               destinations: trip.destinations.filter((d) => d.id !== destId),
             }
-          : trip
-      )
+          : trip,
+      ),
     );
   };
 
@@ -128,14 +108,14 @@ export default function ItineraryScreen() {
               ...t,
               destinations: [...(t.destinations || []), newDestination],
             }
-          : t
-      )
+          : t,
+      ),
     );
 
     setShowAddDestinationModal(false);
-    setSearchDestination('');
-    setEditTime('06:00');
-    setEditDuration('60');
+    setSearchDestination("");
+    setEditTime("06:00");
+    setEditDuration("60");
   };
 
   const updateDestinationInTrip = () => {
@@ -153,18 +133,18 @@ export default function ItineraryScreen() {
                       visitTime: editTime,
                       duration: parseInt(editDuration) || 60,
                     }
-                  : d
+                  : d,
               ),
             }
-          : trip
-      )
+          : trip,
+      ),
     );
 
     setShowEditDestinationModal(false);
     setEditingDestination(null);
     setEditingTripId(null);
-    setEditTime('06:00');
-    setEditDuration('60');
+    setEditTime("06:00");
+    setEditDuration("60");
   };
 
   const openEditDestinationModal = (destination, tripId) => {
@@ -175,9 +155,7 @@ export default function ItineraryScreen() {
     setShowEditDestinationModal(true);
   };
 
-  const filteredDestinations = destinations.filter((dest) =>
-    dest.title.toLowerCase().includes(searchDestination.toLowerCase())
-  );
+  const filteredDestinations = destinations.filter((dest) => dest.title.toLowerCase().includes(searchDestination.toLowerCase()));
 
   const getTotalDuration = (destinations) => {
     return destinations.reduce((sum, dest) => sum + (dest.duration || 0), 0);
@@ -190,14 +168,14 @@ export default function ItineraryScreen() {
   };
 
   const getNextDestinationTime = (index, destinations) => {
-    if (index === 0) return destinations[0]?.visitTime || '--:--';
+    if (index === 0) return destinations[0]?.visitTime || "--:--";
     const prev = destinations[index - 1];
-    const prevHour = parseInt(prev.visitTime.split(':')[0]);
-    const prevMin = parseInt(prev.visitTime.split(':')[1]);
+    const prevHour = parseInt(prev.visitTime.split(":")[0]);
+    const prevMin = parseInt(prev.visitTime.split(":")[1]);
     const totalMin = prevHour * 60 + prevMin + (prev.duration || 0);
     const nextHour = Math.floor(totalMin / 60);
     const nextMin = totalMin % 60;
-    return `${String(nextHour).padStart(2, '0')}:${String(nextMin).padStart(2, '0')}`;
+    return `${String(nextHour).padStart(2, "0")}:${String(nextMin).padStart(2, "0")}`;
   };
 
   return (
@@ -212,52 +190,32 @@ export default function ItineraryScreen() {
               <Text style={styles.title}>Rencana Perjalanan</Text>
               <Text style={styles.subtitle}>{trips.length} trip direncanakan</Text>
             </View>
-            <TouchableOpacity
-              style={styles.addButton}
-              onPress={() => setShowNewTripModal(true)}
-              activeOpacity={0.7}
-            >
+            <TouchableOpacity style={styles.addButton} onPress={() => setShowNewTripModal(true)} activeOpacity={0.7}>
               <Plus size={20} color={colors.white} strokeWidth={2.5} />
             </TouchableOpacity>
           </View>
         </View>
 
         {/* Trip List */}
-        <ScrollView
-          style={styles.listContainer}
-          showsVerticalScrollIndicator={false}
-          bounces={false}
-        >
+        <ScrollView style={styles.listContainer} showsVerticalScrollIndicator={false} bounces={false}>
           {trips.length > 0 ? (
             <>
               {trips.map((trip) => (
                 <View key={trip.id} style={styles.tripCard}>
                   {/* Trip Header */}
-                  <TouchableOpacity
-                    style={styles.tripHeader}
-                    onPress={() =>
-                      setExpandedTrip(expandedTrip === trip.id ? null : trip.id)
-                    }
-                    activeOpacity={0.7}
-                  >
+                  <TouchableOpacity style={styles.tripHeader} onPress={() => setExpandedTrip(expandedTrip === trip.id ? null : trip.id)} activeOpacity={0.7}>
                     <View style={styles.tripHeaderLeft}>
                       <View>
                         <Text style={styles.tripName}>{trip.name}</Text>
                         <View style={styles.tripDateRow}>
                           <Calendar size={12} color={colors.textSecondary} />
-                          <Text style={styles.tripDate}>
-                            {trip.startDate === trip.endDate
-                              ? trip.startDate
-                              : `${trip.startDate} - ${trip.endDate}`}
-                          </Text>
+                          <Text style={styles.tripDate}>{trip.startDate === trip.endDate ? trip.startDate : `${trip.startDate} - ${trip.endDate}`}</Text>
                         </View>
                       </View>
                     </View>
                     <View style={styles.tripStats}>
                       <View style={styles.statItem}>
-                        <Text style={styles.statNumber}>
-                          {trip.destinations.length}
-                        </Text>
+                        <Text style={styles.statNumber}>{trip.destinations.length}</Text>
                         <Text style={styles.statLabel}>tempat</Text>
                       </View>
                       <ChevronDown
@@ -266,8 +224,7 @@ export default function ItineraryScreen() {
                         style={{
                           transform: [
                             {
-                              rotate:
-                                expandedTrip === trip.id ? '180deg' : '0deg',
+                              rotate: expandedTrip === trip.id ? "180deg" : "0deg",
                             },
                           ],
                         }}
@@ -282,9 +239,7 @@ export default function ItineraryScreen() {
                       {trip.destinations.length > 0 && (
                         <View style={styles.durationSummary}>
                           <Clock size={14} color={colors.primary} />
-                          <Text style={styles.durationText}>
-                            Total: {formatDuration(getTotalDuration(trip.destinations))}
-                          </Text>
+                          <Text style={styles.durationText}>Total: {formatDuration(getTotalDuration(trip.destinations))}</Text>
                         </View>
                       )}
 
@@ -296,60 +251,34 @@ export default function ItineraryScreen() {
                             .map((dest, index) => (
                               <View key={dest.id} style={styles.itineraryItem}>
                                 {/* Timeline Connector */}
-                                {index < trip.destinations.length - 1 && (
-                                  <View style={styles.timelineConnector} />
-                                )}
+                                {index < trip.destinations.length - 1 && <View style={styles.timelineConnector} />}
 
                                 <View style={styles.itineraryContent}>
                                   {/* Time Badge */}
                                   <View style={styles.timeBadge}>
                                     <Clock size={12} color={colors.primary} />
-                                    <Text style={styles.timeText}>
-                                      {dest.visitTime}
-                                    </Text>
+                                    <Text style={styles.timeText}>{dest.visitTime}</Text>
                                   </View>
 
                                   {/* Destination Info */}
-                                  <TouchableOpacity
-                                    style={styles.destInfo}
-                                    activeOpacity={0.7}
-                                  >
+                                  <TouchableOpacity style={styles.destInfo} activeOpacity={0.7}>
                                     <View style={styles.destNameRow}>
-                                      <Text style={styles.destName}>
-                                        {dest.name}
-                                      </Text>
-                                      <Text style={styles.destDuration}>
-                                        {formatDuration(dest.duration)}
-                                      </Text>
+                                      <Text style={styles.destName}>{dest.name}</Text>
+                                      <Text style={styles.destDuration}>{formatDuration(dest.duration)}</Text>
                                     </View>
                                     <View style={styles.destLocationRow}>
-                                      <MapPin
-                                        size={12}
-                                        color={colors.textSecondary}
-                                      />
-                                      <Text style={styles.destLocation}>
-                                        {dest.location}
-                                      </Text>
+                                      <MapPin size={12} color={colors.textSecondary} />
+                                      <Text style={styles.destLocation}>{dest.location}</Text>
                                     </View>
                                   </TouchableOpacity>
 
                                   {/* Delete Button */}
-                                  <TouchableOpacity
-                                    onPress={() => removeFromTrip(trip.id, dest.id)}
-                                    style={styles.deleteBtn}
-                                    activeOpacity={0.7}
-                                  >
+                                  <TouchableOpacity onPress={() => removeFromTrip(trip.id, dest.id)} style={styles.deleteBtn} activeOpacity={0.7}>
                                     <Trash2 size={14} color={colors.danger} />
                                   </TouchableOpacity>
 
                                   {/* Edit Button */}
-                                  <TouchableOpacity
-                                    onPress={() =>
-                                      openEditDestinationModal(dest, trip.id)
-                                    }
-                                    style={styles.editBtn}
-                                    activeOpacity={0.7}
-                                  >
+                                  <TouchableOpacity onPress={() => openEditDestinationModal(dest, trip.id)} style={styles.editBtn} activeOpacity={0.7}>
                                     <Edit2 size={14} color={colors.primary} />
                                   </TouchableOpacity>
                                 </View>
@@ -358,12 +287,8 @@ export default function ItineraryScreen() {
                         </View>
                       ) : (
                         <View style={styles.emptyDestinations}>
-                          <Text style={styles.emptyText}>
-                            Belum ada destinasi di trip ini
-                          </Text>
-                          <Text style={styles.emptySubtext}>
-                            Tambahkan destinasi untuk melengkapi rencana perjalanan
-                          </Text>
+                          <Text style={styles.emptyText}>Belum ada destinasi di trip ini</Text>
+                          <Text style={styles.emptySubtext}>Tambahkan destinasi untuk melengkapi rencana perjalanan</Text>
                         </View>
                       )}
 
@@ -377,17 +302,11 @@ export default function ItineraryScreen() {
                         activeOpacity={0.7}
                       >
                         <Plus size={16} color={colors.white} />
-                        <Text style={styles.addDestinationBtnText}>
-                          Tambah Destinasi
-                        </Text>
+                        <Text style={styles.addDestinationBtnText}>Tambah Destinasi</Text>
                       </TouchableOpacity>
 
                       {/* Delete Trip Button */}
-                      <TouchableOpacity
-                        onPress={() => deleteTrip(trip.id)}
-                        style={styles.deleteTripBtn}
-                        activeOpacity={0.7}
-                      >
+                      <TouchableOpacity onPress={() => deleteTrip(trip.id)} style={styles.deleteTripBtn} activeOpacity={0.7}>
                         <Trash2 size={16} color={colors.danger} />
                         <Text style={styles.deleteTripBtnText}>Hapus Trip</Text>
                       </TouchableOpacity>
@@ -399,9 +318,7 @@ export default function ItineraryScreen() {
           ) : (
             <View style={styles.emptyState}>
               <Text style={styles.emptyStateTitle}>Belum Ada Rencana</Text>
-              <Text style={styles.emptyStateText}>
-                Buat rencana perjalanan baru dan mulai tambahkan destinasi
-              </Text>
+              <Text style={styles.emptyStateText}>Buat rencana perjalanan baru dan mulai tambahkan destinasi</Text>
             </View>
           )}
           <View style={styles.spacer} />
@@ -409,12 +326,7 @@ export default function ItineraryScreen() {
       </View>
 
       {/* Add Destination Modal */}
-      <Modal
-        visible={showAddDestinationModal}
-        transparent
-        animationType="slide"
-        onRequestClose={() => setShowAddDestinationModal(false)}
-      >
+      <Modal visible={showAddDestinationModal} transparent animationType="slide" onRequestClose={() => setShowAddDestinationModal(false)}>
         <SafeAreaView style={styles.modalContainer}>
           <View style={styles.destinationPickerHeader}>
             <TouchableOpacity onPress={() => setShowAddDestinationModal(false)}>
@@ -424,13 +336,7 @@ export default function ItineraryScreen() {
             <View style={{ width: 60 }} />
           </View>
 
-          <TextInput
-            style={styles.destinationSearchInput}
-            placeholder="Cari destinasi..."
-            placeholderTextColor={colors.textSecondary}
-            value={searchDestination}
-            onChangeText={setSearchDestination}
-          />
+          <TextInput style={styles.destinationSearchInput} placeholder="Cari destinasi..." placeholderTextColor={colors.textSecondary} value={searchDestination} onChangeText={setSearchDestination} />
 
           <FlatList
             data={filteredDestinations}
@@ -439,9 +345,9 @@ export default function ItineraryScreen() {
               <TouchableOpacity
                 style={styles.destinationPickerItem}
                 onPress={() => {
-                  setSearchDestination('');
-                  setEditTime('06:00');
-                  setEditDuration('60');
+                  setSearchDestination("");
+                  setEditTime("06:00");
+                  setEditDuration("60");
                 }}
               >
                 <View style={styles.destPickerInfo}>
@@ -452,29 +358,13 @@ export default function ItineraryScreen() {
                 <View style={styles.timeInputsRow}>
                   <View style={styles.timeInputGroup}>
                     <Text style={styles.inputLabel}>Waktu</Text>
-                    <TextInput
-                      style={styles.timeInput}
-                      placeholder="06:00"
-                      placeholderTextColor={colors.textSecondary}
-                      value={editTime}
-                      onChangeText={setEditTime}
-                    />
+                    <TextInput style={styles.timeInput} placeholder="06:00" placeholderTextColor={colors.textSecondary} value={editTime} onChangeText={setEditTime} />
                   </View>
                   <View style={styles.timeInputGroup}>
                     <Text style={styles.inputLabel}>Durasi (menit)</Text>
-                    <TextInput
-                      style={styles.timeInput}
-                      placeholder="60"
-                      placeholderTextColor={colors.textSecondary}
-                      value={editDuration}
-                      onChangeText={setEditDuration}
-                      keyboardType="numeric"
-                    />
+                    <TextInput style={styles.timeInput} placeholder="60" placeholderTextColor={colors.textSecondary} value={editDuration} onChangeText={setEditDuration} keyboardType="numeric" />
                   </View>
-                  <TouchableOpacity
-                    style={styles.addDestBtn}
-                    onPress={() => addDestinationToTrip(item)}
-                  >
+                  <TouchableOpacity style={styles.addDestBtn} onPress={() => addDestinationToTrip(item)}>
                     <Plus size={16} color={colors.white} />
                   </TouchableOpacity>
                 </View>
@@ -485,12 +375,7 @@ export default function ItineraryScreen() {
       </Modal>
 
       {/* Edit Destination Modal */}
-      <Modal
-        visible={showEditDestinationModal}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setShowEditDestinationModal(false)}
-      >
+      <Modal visible={showEditDestinationModal} transparent animationType="fade" onRequestClose={() => setShowEditDestinationModal(false)}>
         <View style={styles.modalOverlay}>
           <View style={styles.editDestModalContent}>
             <Text style={styles.modalTitle}>Edit Destinasi</Text>
@@ -501,42 +386,21 @@ export default function ItineraryScreen() {
 
                 <View style={styles.editDestInputGroup}>
                   <Text style={styles.inputLabel}>Waktu Kunjung</Text>
-                  <TextInput
-                    style={styles.modalInput}
-                    placeholder="06:00"
-                    placeholderTextColor={colors.textSecondary}
-                    value={editTime}
-                    onChangeText={setEditTime}
-                  />
+                  <TextInput style={styles.modalInput} placeholder="06:00" placeholderTextColor={colors.textSecondary} value={editTime} onChangeText={setEditTime} />
                 </View>
 
                 <View style={styles.editDestInputGroup}>
                   <Text style={styles.inputLabel}>Durasi (menit)</Text>
-                  <TextInput
-                    style={styles.modalInput}
-                    placeholder="60"
-                    placeholderTextColor={colors.textSecondary}
-                    value={editDuration}
-                    onChangeText={setEditDuration}
-                    keyboardType="numeric"
-                  />
+                  <TextInput style={styles.modalInput} placeholder="60" placeholderTextColor={colors.textSecondary} value={editDuration} onChangeText={setEditDuration} keyboardType="numeric" />
                 </View>
               </>
             )}
 
             <View style={styles.modalButtons}>
-              <TouchableOpacity
-                style={[styles.modalButton, styles.modalButtonCancel]}
-                onPress={() => setShowEditDestinationModal(false)}
-                activeOpacity={0.7}
-              >
+              <TouchableOpacity style={[styles.modalButton, styles.modalButtonCancel]} onPress={() => setShowEditDestinationModal(false)} activeOpacity={0.7}>
                 <Text style={styles.modalButtonCancelText}>Batal</Text>
               </TouchableOpacity>
-              <TouchableOpacity
-                style={[styles.modalButton, styles.modalButtonCreate]}
-                onPress={updateDestinationInTrip}
-                activeOpacity={0.7}
-              >
+              <TouchableOpacity style={[styles.modalButton, styles.modalButtonCreate]} onPress={updateDestinationInTrip} activeOpacity={0.7}>
                 <Text style={styles.modalButtonCreateText}>Simpan</Text>
               </TouchableOpacity>
             </View>
@@ -545,23 +409,12 @@ export default function ItineraryScreen() {
       </Modal>
 
       {/* New Trip Modal */}
-      <Modal
-        visible={showNewTripModal}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setShowNewTripModal(false)}
-      >
+      <Modal visible={showNewTripModal} transparent animationType="fade" onRequestClose={() => setShowNewTripModal(false)}>
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent}>
             <Text style={styles.modalTitle}>Buat Rencana Baru</Text>
 
-            <TextInput
-              style={styles.modalInput}
-              placeholder="Nama trip (contoh: Liburan Yogyakarta)"
-              placeholderTextColor={colors.textSecondary}
-              value={newTripName}
-              onChangeText={setNewTripName}
-            />
+            <TextInput style={styles.modalInput} placeholder="Nama trip (contoh: Liburan Yogyakarta)" placeholderTextColor={colors.textSecondary} value={newTripName} onChangeText={setNewTripName} />
 
             <View style={styles.modalDateRow}>
               <Text style={styles.modalLabel}>Tanggal Mulai</Text>
@@ -569,18 +422,10 @@ export default function ItineraryScreen() {
             </View>
 
             <View style={styles.modalButtons}>
-              <TouchableOpacity
-                style={[styles.modalButton, styles.modalButtonCancel]}
-                onPress={() => setShowNewTripModal(false)}
-                activeOpacity={0.7}
-              >
+              <TouchableOpacity style={[styles.modalButton, styles.modalButtonCancel]} onPress={() => setShowNewTripModal(false)} activeOpacity={0.7}>
                 <Text style={styles.modalButtonCancelText}>Batal</Text>
               </TouchableOpacity>
-              <TouchableOpacity
-                style={[styles.modalButton, styles.modalButtonCreate]}
-                onPress={createNewTrip}
-                activeOpacity={0.7}
-              >
+              <TouchableOpacity style={[styles.modalButton, styles.modalButtonCreate]} onPress={createNewTrip} activeOpacity={0.7}>
                 <Text style={styles.modalButtonCreateText}>Buat</Text>
               </TouchableOpacity>
             </View>
@@ -607,28 +452,28 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
   },
   headerTop: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "flex-start",
   },
   title: {
     fontSize: 20,
-    fontWeight: '700',
+    fontWeight: "700",
     color: colors.textPrimary,
     marginBottom: 4,
   },
   subtitle: {
     fontSize: 13,
     color: colors.textSecondary,
-    fontWeight: '500',
+    fontWeight: "500",
   },
   addButton: {
     width: 40,
     height: 40,
     borderRadius: 20,
     backgroundColor: colors.primary,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
     elevation: 2,
   },
   listContainer: {
@@ -642,12 +487,12 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
     marginBottom: 12,
-    overflow: 'hidden',
+    overflow: "hidden",
   },
   tripHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
     paddingHorizontal: 12,
     paddingVertical: 12,
     borderBottomWidth: 1,
@@ -658,31 +503,31 @@ const styles = StyleSheet.create({
   },
   tripName: {
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: "700",
     color: colors.textPrimary,
     marginBottom: 4,
   },
   tripDateRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 4,
   },
   tripDate: {
     fontSize: 11,
     color: colors.textSecondary,
-    fontWeight: '500',
+    fontWeight: "500",
   },
   tripStats: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 12,
   },
   statItem: {
-    alignItems: 'center',
+    alignItems: "center",
   },
   statNumber: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: "700",
     color: colors.primary,
   },
   statLabel: {
@@ -695,8 +540,8 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   durationSummary: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     backgroundColor: colors.bgLight,
     paddingHorizontal: 10,
     paddingVertical: 8,
@@ -706,33 +551,33 @@ const styles = StyleSheet.create({
   },
   durationText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: "600",
     color: colors.textPrimary,
   },
   destinationsList: {
     marginBottom: 12,
   },
   itineraryItem: {
-    flexDirection: 'row',
+    flexDirection: "row",
     marginBottom: 12,
   },
   timelineConnector: {
     width: 2,
     height: 60,
     backgroundColor: colors.primary,
-    position: 'absolute',
+    position: "absolute",
     left: 16,
     top: 32,
   },
   itineraryContent: {
     flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 10,
   },
   timeBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     backgroundColor: colors.primary,
     paddingHorizontal: 8,
     paddingVertical: 4,
@@ -742,7 +587,7 @@ const styles = StyleSheet.create({
   },
   timeText: {
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: "700",
     color: colors.white,
   },
   destInfo: {
@@ -753,26 +598,26 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   destNameRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
     marginBottom: 4,
   },
   destName: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: "600",
     color: colors.textPrimary,
     flex: 1,
   },
   destDuration: {
     fontSize: 10,
-    fontWeight: '600',
+    fontWeight: "600",
     color: colors.primary,
     marginLeft: 4,
   },
   destLocationRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 4,
   },
   destLocation: {
@@ -788,9 +633,9 @@ const styles = StyleSheet.create({
     marginLeft: 4,
   },
   addDestinationBtn: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
     backgroundColor: colors.primary,
     paddingVertical: 12,
     borderRadius: 8,
@@ -799,11 +644,11 @@ const styles = StyleSheet.create({
   },
   addDestinationBtnText: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: "700",
     color: colors.white,
   },
   emptyDestinations: {
-    alignItems: 'center',
+    alignItems: "center",
     paddingVertical: 20,
     backgroundColor: colors.bgLight,
     borderRadius: 8,
@@ -811,7 +656,7 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: "600",
     color: colors.textSecondary,
     marginBottom: 4,
   },
@@ -820,9 +665,9 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
   },
   deleteTripBtn: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
     paddingVertical: 10,
     borderTopWidth: 1,
     borderTopColor: colors.border,
@@ -830,24 +675,24 @@ const styles = StyleSheet.create({
   },
   deleteTripBtnText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: "600",
     color: colors.danger,
   },
   emptyState: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
     gap: 6,
   },
   emptyStateTitle: {
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: "700",
     color: colors.textPrimary,
   },
   emptyStateText: {
     fontSize: 12,
     color: colors.textSecondary,
-    textAlign: 'center',
+    textAlign: "center",
     paddingHorizontal: 20,
   },
   spacer: {
@@ -856,20 +701,20 @@ const styles = StyleSheet.create({
   // Modal Styles
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    justifyContent: 'center',
-    alignItems: 'center',
+    backgroundColor: "rgba(0, 0, 0, 0.5)",
+    justifyContent: "center",
+    alignItems: "center",
   },
   modalContent: {
     backgroundColor: colors.white,
     borderRadius: 16,
     padding: 20,
-    width: '85%',
+    width: "85%",
     elevation: 5,
   },
   modalTitle: {
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: "700",
     color: colors.textPrimary,
     marginBottom: 16,
   },
@@ -884,9 +729,9 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   modalDateRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
     backgroundColor: colors.bgLight,
     paddingHorizontal: 12,
     paddingVertical: 10,
@@ -895,31 +740,31 @@ const styles = StyleSheet.create({
   },
   modalLabel: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: "600",
     color: colors.textSecondary,
   },
   modalDate: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: "700",
     color: colors.primary,
   },
   modalButtons: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: 10,
   },
   modalButton: {
     flex: 1,
     paddingVertical: 12,
     borderRadius: 8,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
   },
   modalButtonCancel: {
     backgroundColor: colors.bgLight,
   },
   modalButtonCancelText: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: "700",
     color: colors.textPrimary,
   },
   modalButtonCreate: {
@@ -927,7 +772,7 @@ const styles = StyleSheet.create({
   },
   modalButtonCreateText: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: "700",
     color: colors.white,
   },
   // Destination Picker Styles
@@ -936,9 +781,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.bgLight,
   },
   destinationPickerHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
     paddingHorizontal: 16,
     paddingVertical: 12,
     backgroundColor: colors.white,
@@ -947,12 +792,12 @@ const styles = StyleSheet.create({
   },
   destinationPickerTitle: {
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: "700",
     color: colors.textPrimary,
   },
   destinationPickerClose: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: "600",
     color: colors.primary,
   },
   destinationSearchInput: {
@@ -982,7 +827,7 @@ const styles = StyleSheet.create({
   },
   destPickerName: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: "700",
     color: colors.textPrimary,
     marginBottom: 2,
   },
@@ -991,16 +836,16 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
   },
   timeInputsRow: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: 10,
-    alignItems: 'flex-end',
+    alignItems: "flex-end",
   },
   timeInputGroup: {
     flex: 1,
   },
   inputLabel: {
     fontSize: 11,
-    fontWeight: '600',
+    fontWeight: "600",
     color: colors.textSecondary,
     marginBottom: 4,
   },
@@ -1019,19 +864,19 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 6,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
   },
   editDestModalContent: {
     backgroundColor: colors.white,
     borderRadius: 16,
     padding: 20,
-    width: '85%',
+    width: "85%",
     elevation: 5,
   },
   editDestName: {
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: "700",
     color: colors.primary,
     marginBottom: 16,
     paddingBottom: 12,
@@ -1042,4 +887,3 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
 });
-

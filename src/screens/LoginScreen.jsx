@@ -1,18 +1,9 @@
-import React, { useState } from 'react';
-import {
-  StatusBar,
-  StyleSheet,
-  Text,
-  View,
-  ScrollView,
-  TextInput,
-  TouchableOpacity,
-  Alert,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { Mail, Lock } from 'lucide-react-native';
+import { Lock, Mail } from "lucide-react-native";
+import { useState } from "react";
+import { Alert, ScrollView, StatusBar, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
-import { colors } from '../../assets/theme';
+import { colors } from "../../assets/theme";
 
 /**
  * LoginScreen - Halaman login pengguna
@@ -25,8 +16,8 @@ export default function LoginScreen({ navigation }) {
    * password: input password (tersembunyi dengan secureTextEntry)
    */
   const [loginData, setLoginData] = useState({
-    email: '',
-    password: '',
+    email: "",
+    password: "",
   });
 
   /**
@@ -58,38 +49,34 @@ export default function LoginScreen({ navigation }) {
    */
   const handleLogin = () => {
     if (!loginData.email.trim() || !loginData.password.trim()) {
-      Alert.alert('Error', 'Email dan password harus diisi!');
+      Alert.alert("Error", "Email dan password harus diisi!");
       return;
     }
 
-    if (!loginData.email.includes('@')) {
-      Alert.alert('Error', 'Format email tidak valid!');
+    if (!loginData.email.includes("@")) {
+      Alert.alert("Error", "Format email tidak valid!");
       return;
     }
 
-    Alert.alert('Sukses', 'Login berhasil!');
+    Alert.alert("Sukses", "Login berhasil!");
     // TODO: Send login request to API
-    
+
     // Navigate ke MainApp setelah login sukses
-    navigation.replace('MainApp');
+    navigation.replace("MainApp");
   };
 
   /**
    * Callback untuk navigate ke Register screen
    */
   const handleRegisterPress = () => {
-    navigation.navigate('Register');
+    navigation.navigate("Register");
   };
 
   return (
     <SafeAreaView style={styles.safeArea}>
       <StatusBar barStyle="dark-content" backgroundColor={colors.bgLight} />
 
-      <ScrollView
-        style={styles.container}
-        showsVerticalScrollIndicator={false}
-        bounces={false}
-      >
+      <ScrollView style={styles.container} showsVerticalScrollIndicator={false} bounces={false}>
         {/* Header */}
         <View style={styles.headerSection}>
           <Text style={styles.headerTitle}>Masuk ke WonoGo!</Text>
@@ -103,14 +90,7 @@ export default function LoginScreen({ navigation }) {
             <Text style={styles.label}>Email</Text>
             <View style={styles.inputContainer}>
               <Mail size={18} color={colors.textSecondary} />
-              <TextInput
-                style={styles.input}
-                placeholder="Masukkan email..."
-                placeholderTextColor={colors.textSecondary}
-                value={loginData.email}
-                onChangeText={handleEmailChange}
-                keyboardType="email-address"
-              />
+              <TextInput style={styles.input} placeholder="Masukkan email..." placeholderTextColor={colors.textSecondary} value={loginData.email} onChangeText={handleEmailChange} keyboardType="email-address" />
             </View>
           </View>
 
@@ -119,23 +99,12 @@ export default function LoginScreen({ navigation }) {
             <Text style={styles.label}>Password</Text>
             <View style={styles.inputContainer}>
               <Lock size={18} color={colors.textSecondary} />
-              <TextInput
-                style={styles.input}
-                placeholder="Masukkan password..."
-                placeholderTextColor={colors.textSecondary}
-                value={loginData.password}
-                onChangeText={handlePasswordChange}
-                secureTextEntry={true}
-              />
+              <TextInput style={styles.input} placeholder="Masukkan password..." placeholderTextColor={colors.textSecondary} value={loginData.password} onChangeText={handlePasswordChange} secureTextEntry={true} />
             </View>
           </View>
 
           {/* Login Button */}
-          <TouchableOpacity
-            style={styles.loginButton}
-            onPress={handleLogin}
-            activeOpacity={0.8}
-          >
+          <TouchableOpacity style={styles.loginButton} onPress={handleLogin} activeOpacity={0.8}>
             <Text style={styles.loginButtonText}>Masuk</Text>
           </TouchableOpacity>
         </View>
@@ -167,14 +136,14 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 28,
-    fontWeight: '700',
+    fontWeight: "700",
     color: colors.textPrimary,
     marginBottom: 8,
   },
   headerSubtitle: {
     fontSize: 14,
     color: colors.textSecondary,
-    fontWeight: '500',
+    fontWeight: "500",
   },
   formSection: {
     backgroundColor: colors.white,
@@ -188,13 +157,13 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: "700",
     color: colors.textPrimary,
     marginBottom: 8,
   },
   inputContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: 8,
@@ -211,18 +180,18 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
     paddingVertical: 14,
     borderRadius: 10,
-    alignItems: 'center',
+    alignItems: "center",
     marginTop: 14,
   },
   loginButtonText: {
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: "700",
     color: colors.white,
   },
   registerSection: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
     marginTop: 16,
     marginBottom: 20,
   },
@@ -232,7 +201,7 @@ const styles = StyleSheet.create({
   },
   registerLink: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: "700",
     color: colors.primary,
   },
 });

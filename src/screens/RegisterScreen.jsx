@@ -1,18 +1,9 @@
-import React, { useState } from 'react';
-import {
-  StatusBar,
-  StyleSheet,
-  Text,
-  View,
-  ScrollView,
-  TextInput,
-  TouchableOpacity,
-  Alert,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { User, Mail, Lock, ChevronLeft } from 'lucide-react-native';
+import { ChevronLeft, Lock, Mail, User } from "lucide-react-native";
+import { useState } from "react";
+import { Alert, ScrollView, StatusBar, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
-import { colors } from '../../assets/theme';
+import { colors } from "../../assets/theme";
 
 /**
  * RegisterScreen - Halaman registrasi pengguna baru
@@ -27,10 +18,10 @@ export default function RegisterScreen({ navigation }) {
    * confirmPassword: konfirmasi password
    */
   const [registerData, setRegisterData] = useState({
-    name: '',
-    email: '',
-    password: '',
-    confirmPassword: '',
+    name: "",
+    email: "",
+    password: "",
+    confirmPassword: "",
   });
 
   /**
@@ -83,53 +74,41 @@ export default function RegisterScreen({ navigation }) {
    * Validasi semua field dan password match, kemudian navigate ke Login
    */
   const handleRegister = () => {
-    if (
-      !registerData.name.trim() ||
-      !registerData.email.trim() ||
-      !registerData.password.trim() ||
-      !registerData.confirmPassword.trim()
-    ) {
-      Alert.alert('Error', 'Semua field harus diisi!');
+    if (!registerData.name.trim() || !registerData.email.trim() || !registerData.password.trim() || !registerData.confirmPassword.trim()) {
+      Alert.alert("Error", "Semua field harus diisi!");
       return;
     }
 
-    if (!registerData.email.includes('@')) {
-      Alert.alert('Error', 'Format email tidak valid!');
+    if (!registerData.email.includes("@")) {
+      Alert.alert("Error", "Format email tidak valid!");
       return;
     }
 
     if (registerData.password.length < 6) {
-      Alert.alert('Error', 'Password minimal 6 karakter!');
+      Alert.alert("Error", "Password minimal 6 karakter!");
       return;
     }
 
     if (registerData.password !== registerData.confirmPassword) {
-      Alert.alert('Error', 'Password dan konfirmasi password tidak cocok!');
+      Alert.alert("Error", "Password dan konfirmasi password tidak cocok!");
       return;
     }
 
-    Alert.alert('Sukses', 'Akun berhasil dibuat! Silakan login');
+    Alert.alert("Sukses", "Akun berhasil dibuat! Silakan login");
     // TODO: Send register request to API
-    
+
     // Navigate kembali ke Login screen setelah registrasi sukses
-    navigation.navigate('Login');
+    navigation.navigate("Login");
   };
 
   return (
     <SafeAreaView style={styles.safeArea}>
       <StatusBar barStyle="dark-content" backgroundColor={colors.bgLight} />
 
-      <ScrollView
-        style={styles.container}
-        showsVerticalScrollIndicator={false}
-        bounces={false}
-      >
+      <ScrollView style={styles.container} showsVerticalScrollIndicator={false} bounces={false}>
         {/* Header dengan Back Button */}
         <View style={styles.headerContainer}>
-          <TouchableOpacity
-            style={styles.backButton}
-            onPress={() => navigation.goBack()}
-          >
+          <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
             <ChevronLeft size={24} color={colors.textPrimary} strokeWidth={2.5} />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>Daftar Akun Baru</Text>
@@ -142,13 +121,7 @@ export default function RegisterScreen({ navigation }) {
             <Text style={styles.label}>Nama Lengkap</Text>
             <View style={styles.inputContainer}>
               <User size={18} color={colors.textSecondary} />
-              <TextInput
-                style={styles.input}
-                placeholder="Masukkan nama lengkap..."
-                placeholderTextColor={colors.textSecondary}
-                value={registerData.name}
-                onChangeText={handleNameChange}
-              />
+              <TextInput style={styles.input} placeholder="Masukkan nama lengkap..." placeholderTextColor={colors.textSecondary} value={registerData.name} onChangeText={handleNameChange} />
             </View>
           </View>
 
@@ -157,14 +130,7 @@ export default function RegisterScreen({ navigation }) {
             <Text style={styles.label}>Email</Text>
             <View style={styles.inputContainer}>
               <Mail size={18} color={colors.textSecondary} />
-              <TextInput
-                style={styles.input}
-                placeholder="Masukkan email..."
-                placeholderTextColor={colors.textSecondary}
-                value={registerData.email}
-                onChangeText={handleEmailChange}
-                keyboardType="email-address"
-              />
+              <TextInput style={styles.input} placeholder="Masukkan email..." placeholderTextColor={colors.textSecondary} value={registerData.email} onChangeText={handleEmailChange} keyboardType="email-address" />
             </View>
           </View>
 
@@ -173,14 +139,7 @@ export default function RegisterScreen({ navigation }) {
             <Text style={styles.label}>Password</Text>
             <View style={styles.inputContainer}>
               <Lock size={18} color={colors.textSecondary} />
-              <TextInput
-                style={styles.input}
-                placeholder="Minimal 6 karakter"
-                placeholderTextColor={colors.textSecondary}
-                value={registerData.password}
-                onChangeText={handlePasswordChange}
-                secureTextEntry={true}
-              />
+              <TextInput style={styles.input} placeholder="Minimal 6 karakter" placeholderTextColor={colors.textSecondary} value={registerData.password} onChangeText={handlePasswordChange} secureTextEntry={true} />
             </View>
           </View>
 
@@ -189,23 +148,12 @@ export default function RegisterScreen({ navigation }) {
             <Text style={styles.label}>Konfirmasi Password</Text>
             <View style={styles.inputContainer}>
               <Lock size={18} color={colors.textSecondary} />
-              <TextInput
-                style={styles.input}
-                placeholder="Ketik ulang password"
-                placeholderTextColor={colors.textSecondary}
-                value={registerData.confirmPassword}
-                onChangeText={handleConfirmPasswordChange}
-                secureTextEntry={true}
-              />
+              <TextInput style={styles.input} placeholder="Ketik ulang password" placeholderTextColor={colors.textSecondary} value={registerData.confirmPassword} onChangeText={handleConfirmPasswordChange} secureTextEntry={true} />
             </View>
           </View>
 
           {/* Register Button */}
-          <TouchableOpacity
-            style={styles.registerButton}
-            onPress={handleRegister}
-            activeOpacity={0.8}
-          >
+          <TouchableOpacity style={styles.registerButton} onPress={handleRegister} activeOpacity={0.8}>
             <Text style={styles.registerButtonText}>Daftar</Text>
           </TouchableOpacity>
         </View>
@@ -226,8 +174,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   headerContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 12,
     paddingVertical: 16,
   },
@@ -236,7 +184,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 20,
-    fontWeight: '700',
+    fontWeight: "700",
     color: colors.textPrimary,
   },
   formSection: {
@@ -251,13 +199,13 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: "700",
     color: colors.textPrimary,
     marginBottom: 8,
   },
   inputContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: 8,
@@ -274,12 +222,12 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
     paddingVertical: 14,
     borderRadius: 10,
-    alignItems: 'center',
+    alignItems: "center",
     marginTop: 24,
   },
   registerButtonText: {
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: "700",
     color: colors.white,
   },
   spacer: {

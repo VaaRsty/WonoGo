@@ -1,18 +1,9 @@
-import React, { useState } from 'react';
-import {
-  StatusBar,
-  StyleSheet,
-  Text,
-  View,
-  ScrollView,
-  TextInput,
-  TouchableOpacity,
-  Alert,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { ChevronLeft, User, Mail } from 'lucide-react-native';
+import { ChevronLeft, Mail, User } from "lucide-react-native";
+import { useState } from "react";
+import { Alert, ScrollView, StatusBar, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
-import { colors } from '../../assets/theme';
+import { colors } from "../../assets/theme";
 
 /**
  * EditProfileScreen - Halaman untuk user edit profil
@@ -25,8 +16,8 @@ export default function EditProfileScreen({ navigation }) {
    * email: email pengguna
    */
   const [profileData, setProfileData] = useState({
-    name: 'John Doe',
-    email: 'john.doe@example.com',
+    name: "John Doe",
+    email: "john.doe@example.com",
   });
 
   /**
@@ -57,23 +48,23 @@ export default function EditProfileScreen({ navigation }) {
    */
   const handleSaveProfile = () => {
     if (!profileData.name.trim()) {
-      Alert.alert('Error', 'Nama tidak boleh kosong!');
+      Alert.alert("Error", "Nama tidak boleh kosong!");
       return;
     }
 
     if (!profileData.email.trim()) {
-      Alert.alert('Error', 'Email tidak boleh kosong!');
+      Alert.alert("Error", "Email tidak boleh kosong!");
       return;
     }
 
-    if (!profileData.email.includes('@')) {
-      Alert.alert('Error', 'Format email tidak valid!');
+    if (!profileData.email.includes("@")) {
+      Alert.alert("Error", "Format email tidak valid!");
       return;
     }
 
-    Alert.alert('Sukses', 'Profil berhasil diperbarui!');
+    Alert.alert("Sukses", "Profil berhasil diperbarui!");
     // TODO: Send profile update to API/Database
-    
+
     // Navigate back setelah simpan
     navigation.goBack();
   };
@@ -91,33 +82,20 @@ export default function EditProfileScreen({ navigation }) {
 
       {/* Header */}
       <View style={styles.headerBar}>
-        <TouchableOpacity
-          onPress={handleBackPress}
-          activeOpacity={0.7}
-        >
+        <TouchableOpacity onPress={handleBackPress} activeOpacity={0.7}>
           <ChevronLeft size={24} color={colors.textPrimary} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Edit Profil</Text>
         <View style={{ width: 24 }} />
       </View>
 
-      <ScrollView
-        style={styles.container}
-        showsVerticalScrollIndicator={false}
-        bounces={false}
-      >
+      <ScrollView style={styles.container} showsVerticalScrollIndicator={false} bounces={false}>
         {/* Name Input */}
         <View style={styles.formGroup}>
           <Text style={styles.label}>Nama Lengkap</Text>
           <View style={styles.inputContainer}>
             <User size={18} color={colors.textSecondary} />
-            <TextInput
-              style={styles.input}
-              placeholder="Masukkan nama lengkap..."
-              placeholderTextColor={colors.textSecondary}
-              value={profileData.name}
-              onChangeText={handleNameChange}
-            />
+            <TextInput style={styles.input} placeholder="Masukkan nama lengkap..." placeholderTextColor={colors.textSecondary} value={profileData.name} onChangeText={handleNameChange} />
           </View>
         </View>
 
@@ -126,14 +104,7 @@ export default function EditProfileScreen({ navigation }) {
           <Text style={styles.label}>Email</Text>
           <View style={styles.inputContainer}>
             <Mail size={18} color={colors.textSecondary} />
-            <TextInput
-              style={styles.input}
-              placeholder="Masukkan email..."
-              placeholderTextColor={colors.textSecondary}
-              value={profileData.email}
-              onChangeText={handleEmailChange}
-              keyboardType="email-address"
-            />
+            <TextInput style={styles.input} placeholder="Masukkan email..." placeholderTextColor={colors.textSecondary} value={profileData.email} onChangeText={handleEmailChange} keyboardType="email-address" />
           </View>
         </View>
 
@@ -141,18 +112,12 @@ export default function EditProfileScreen({ navigation }) {
         <View style={styles.infoSection}>
           <Text style={styles.infoTitle}>Informasi Tambahan</Text>
           <Text style={styles.infoText}>
-            • Untuk mengganti foto profil, silakan hubungi support{'\n'}
-            • Perubahan email akan memerlukan verifikasi{'\n'}
-            • Data profil Anda akan diperbarui dalam 24 jam
+            • Untuk mengganti foto profil, silakan hubungi support{"\n"}• Perubahan email akan memerlukan verifikasi{"\n"}• Data profil Anda akan diperbarui dalam 24 jam
           </Text>
         </View>
 
         {/* Save Button */}
-        <TouchableOpacity
-          style={styles.saveButton}
-          onPress={handleSaveProfile}
-          activeOpacity={0.8}
-        >
+        <TouchableOpacity style={styles.saveButton} onPress={handleSaveProfile} activeOpacity={0.8}>
           <Text style={styles.saveButtonText}>Simpan Perubahan</Text>
         </TouchableOpacity>
 
@@ -168,9 +133,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.bgLight,
   },
   headerBar: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
     paddingHorizontal: 16,
     paddingVertical: 16,
     backgroundColor: colors.white,
@@ -179,7 +144,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: "700",
     color: colors.textPrimary,
   },
   container: {
@@ -192,13 +157,13 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: "700",
     color: colors.textPrimary,
     marginBottom: 8,
   },
   inputContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: 8,
@@ -222,7 +187,7 @@ const styles = StyleSheet.create({
   },
   infoTitle: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: "700",
     color: colors.textPrimary,
     marginBottom: 8,
   },
@@ -235,12 +200,12 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
     paddingVertical: 14,
     borderRadius: 10,
-    alignItems: 'center',
+    alignItems: "center",
     marginTop: 16,
   },
   saveButtonText: {
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: "700",
     color: colors.white,
   },
   spacer: {

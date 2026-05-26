@@ -1,33 +1,29 @@
-import React, { useState, useEffect } from 'react';
-import { NavigationContainer } from '@react-navigation/native';
-import { createStackNavigator } from '@react-navigation/stack';
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { Keyboard } from 'react-native';
-import {
-  Home,
-  Search,
-  MapPin,
-  User,
-} from 'lucide-react-native';
+import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
+import { NavigationContainer } from "@react-navigation/native";
+import { createStackNavigator } from "@react-navigation/stack";
+import { Home, MapPin, Search, User } from "lucide-react-native";
+import { useEffect, useState } from "react";
+import { Keyboard } from "react-native";
 
-import HomeScreen from '../screens/HomeScreen';
-import ExploreScreen from '../screens/ExploreScreen';
-import ItineraryScreen from '../screens/ItineraryScreen';
-import ProfileScreen from '../screens/ProfileScreen';
-import DetailScreen from '../screens/DetailScreen';
-import SavedScreen from '../screens/SavedScreen';
-import AchievementScreen from '../screens/AchievementScreen';
-import SettingsScreen from '../screens/SettingsScreen';
-import SplashScreen from '../screens/SplashScreen';
-import LoginScreen from '../screens/LoginScreen';
-import RegisterScreen from '../screens/RegisterScreen';
-import SearchPage from '../screens/SearchPage';
-import AddBlogForm from '../screens/AddBlogForm';
-import AddReviewScreen from '../screens/AddReviewScreen';
-import EditProfileScreen from '../screens/EditProfileScreen';
-import ChangePasswordScreen from '../screens/ChangePasswordScreen';
+import AchievementScreen from "../screens/AchievementScreen";
+import AddBlogForm from "../screens/AddBlogForm";
+import AddReviewScreen from "../screens/AddReviewScreen";
+import ChangePasswordScreen from "../screens/ChangePasswordScreen";
+import DetailScreen from "../screens/DetailScreen";
+import EditBlogForm from "../screens/EditBlogForm";
+import EditProfileScreen from "../screens/EditProfileScreen";
+import ExploreScreen from "../screens/ExploreScreen";
+import HomeScreen from "../screens/HomeScreen";
+import ItineraryScreen from "../screens/ItineraryScreen";
+import LoginScreen from "../screens/LoginScreen";
+import ProfileScreen from "../screens/ProfileScreen";
+import RegisterScreen from "../screens/RegisterScreen";
+import SavedScreen from "../screens/SavedScreen";
+import SearchPage from "../screens/SearchPage";
+import SettingsScreen from "../screens/SettingsScreen";
+import SplashScreen from "../screens/SplashScreen";
 
-import { colors } from '../../assets/theme';
+import { colors } from "../../assets/theme";
 
 const Stack = createStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -45,21 +41,21 @@ const MainApp = () => {
   // Mendeteksi keyboard show/hide events
   useEffect(() => {
     // Listener ketika keyboard akan muncul
-    const keyboardWillShow = Keyboard.addListener('keyboardWillShow', () => {
+    const keyboardWillShow = Keyboard.addListener("keyboardWillShow", () => {
       setKeyboardVisible(true);
     });
 
     // Listener ketika keyboard akan hilang
-    const keyboardWillHide = Keyboard.addListener('keyboardWillHide', () => {
+    const keyboardWillHide = Keyboard.addListener("keyboardWillHide", () => {
       setKeyboardVisible(false);
     });
 
     // Fallback untuk Android (karena tidak ada keyboardWillShow/Hide)
-    const keyboardDidShow = Keyboard.addListener('keyboardDidShow', () => {
+    const keyboardDidShow = Keyboard.addListener("keyboardDidShow", () => {
       setKeyboardVisible(true);
     });
 
-    const keyboardDidHide = Keyboard.addListener('keyboardDidHide', () => {
+    const keyboardDidHide = Keyboard.addListener("keyboardDidHide", () => {
       setKeyboardVisible(false);
     });
 
@@ -79,13 +75,13 @@ const MainApp = () => {
         tabBarIcon: ({ focused, color, size }) => {
           let icon;
 
-          if (route.name === 'Home') {
+          if (route.name === "Home") {
             icon = <Home size={size} color={color} />;
-          } else if (route.name === 'Explore') {
+          } else if (route.name === "Explore") {
             icon = <Search size={size} color={color} />;
-          } else if (route.name === 'Itinerary') {
+          } else if (route.name === "Itinerary") {
             icon = <MapPin size={size} color={color} />;
-          } else if (route.name === 'Profile') {
+          } else if (route.name === "Profile") {
             icon = <User size={size} color={color} />;
           }
 
@@ -95,7 +91,7 @@ const MainApp = () => {
         tabBarInactiveTintColor: colors.textSecondary,
         // Conditional styling: sembunyikan tab bar ketika keyboard muncul
         tabBarStyle: keyboardVisible
-          ? { display: 'none' } // Keyboard muncul - tab bar disembunyikan
+          ? { display: "none" } // Keyboard muncul - tab bar disembunyikan
           : {
               // Keyboard tidak muncul - tampilkan tab bar dengan style normal
               borderTopColor: colors.border,
@@ -108,7 +104,7 @@ const MainApp = () => {
             },
         tabBarLabelStyle: {
           fontSize: 11,
-          fontWeight: '500',
+          fontWeight: "500",
           marginTop: 4,
         },
       })}
@@ -118,7 +114,7 @@ const MainApp = () => {
         name="Home"
         component={HomeScreen}
         options={{
-          tabBarLabel: 'Beranda',
+          tabBarLabel: "Beranda",
         }}
       />
 
@@ -127,7 +123,7 @@ const MainApp = () => {
         name="Explore"
         component={ExploreScreen}
         options={{
-          tabBarLabel: 'Jelajahi',
+          tabBarLabel: "Jelajahi",
         }}
       />
 
@@ -136,7 +132,7 @@ const MainApp = () => {
         name="Itinerary"
         component={ItineraryScreen}
         options={{
-          tabBarLabel: 'Rencana',
+          tabBarLabel: "Rencana",
         }}
       />
 
@@ -145,7 +141,7 @@ const MainApp = () => {
         name="Profile"
         component={ProfileScreen}
         options={{
-          tabBarLabel: 'Profil',
+          tabBarLabel: "Profil",
         }}
       />
     </Tab.Navigator>
@@ -164,7 +160,7 @@ export const Router = () => {
         screenOptions={{
           headerShown: false,
           animationEnabled: true,
-          cardStyle: { backgroundColor: 'white' },
+          cardStyle: { backgroundColor: "white" },
         }}
         initialRouteName="SplashScreen"
       >
@@ -211,7 +207,7 @@ export const Router = () => {
           name="DetailScreen"
           component={DetailScreen}
           options={{
-            presentation: 'card',
+            presentation: "card",
             animationEnabled: true,
           }}
         />
@@ -229,6 +225,15 @@ export const Router = () => {
         <Stack.Screen
           name="AddBlog"
           component={AddBlogForm}
+          options={{
+            headerShown: false,
+          }}
+        />
+
+        {/* Edit Blog Form - Form edit destinasi dengan fitur delete */}
+        <Stack.Screen
+          name="EditBlog"
+          component={EditBlogForm}
           options={{
             headerShown: false,
           }}

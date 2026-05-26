@@ -1,15 +1,11 @@
-import React, { useRef } from 'react';
-import { StyleSheet, Text, View, TouchableOpacity, Animated } from 'react-native';
-import { Image } from 'expo-image';
-import { CalendarDays, MessageCircle, Bookmark } from 'lucide-react-native';
+import { Image } from "expo-image";
+import { Bookmark, CalendarDays, MessageCircle } from "lucide-react-native";
+import { useRef } from "react";
+import { Animated, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
-import { colors, fontType } from '../../assets/theme';
+import { colors, fontType } from "../../assets/theme";
 
-export default function ItemSmall({
-  item,
-  isBookmarked = false,
-  onPress = () => {},
-}) {
+export default function ItemSmall({ item, isBookmarked = false, onPress = () => {} }) {
   // ===== ANIMASI: Scale Animation untuk Bookmark Button =====
   // Button akan scale up saat di-press
   const bookmarkScaleRef = useRef(new Animated.Value(1)).current;
@@ -50,12 +46,7 @@ export default function ItemSmall({
             ]}
           >
             <TouchableOpacity onPress={handleBookmarkPress}>
-              <Bookmark
-                size={16}
-                color={isBookmarked ? colors.primary : colors.textSecondary}
-                fill={isBookmarked ? colors.primary : 'none'}
-                strokeWidth={2}
-              />
+              <Bookmark size={16} color={isBookmarked ? colors.primary : colors.textSecondary} fill={isBookmarked ? colors.primary : "none"} strokeWidth={2} />
             </TouchableOpacity>
           </Animated.View>
         </View>
@@ -80,13 +71,13 @@ export default function ItemSmall({
 const styles = StyleSheet.create({
   // Menyusun kartu vertikal agar gambar kecil dan teks tetap proporsional.
   card: {
-    flexDirection: 'row',
+    flexDirection: "row",
     minHeight: 150,
     borderRadius: 12,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.card,
-    overflow: 'hidden',
+    overflow: "hidden",
     marginBottom: 10,
   },
   // Menentukan lebar thumbnail agar konsisten antar item.
@@ -104,13 +95,13 @@ const styles = StyleSheet.create({
   // Top row menggunakan flexDirection: 'row' dan justifyContent: 'space-between'
   // untuk memposisikan badge di kiri dan bookmark button di kanan.
   topRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
   },
   // Menempatkan badge kategori di awal kartu.
   metaBadge: {
-    alignSelf: 'flex-start',
+    alignSelf: "flex-start",
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 999,
@@ -121,20 +112,20 @@ const styles = StyleSheet.create({
     color: colors.chipText,
     fontSize: 11,
     fontFamily: fontType.semiBold,
-    fontWeight: '600',
+    fontWeight: "600",
   },
   // Bookmark button styling
   bookmarkButton: {
     padding: 4,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
   },
   // Menetapkan ukuran judul agar mudah dipindai cepat.
   title: {
     color: colors.textPrimary,
     fontSize: 14,
     fontFamily: fontType.semiBold,
-    fontWeight: '600',
+    fontWeight: "600",
     lineHeight: 20,
     minHeight: 40,
   },
@@ -144,8 +135,8 @@ const styles = StyleSheet.create({
   },
   // Menjaga ikon dan teks metadata tetap sejajar.
   metaItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 4,
   },
   // Memberi warna sekunder pada metadata agar hierarki visual jelas.

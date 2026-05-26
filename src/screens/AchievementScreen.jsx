@@ -1,17 +1,9 @@
-import React from 'react';
-import {
-  StatusBar,
-  StyleSheet,
-  Text,
-  View,
-  ScrollView,
-  TouchableOpacity,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { ChevronLeft, Award, Zap, Globe, Camera } from 'lucide-react-native';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation } from "@react-navigation/native";
+import { Award, Camera, ChevronLeft, Globe, Zap } from "lucide-react-native";
+import { ScrollView, StatusBar, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
-import { colors } from '../../assets/theme';
+import { colors } from "../../assets/theme";
 
 /**
  * AchievementScreen - Halaman Pencapaian User
@@ -23,35 +15,35 @@ export default function AchievementScreen() {
   const achievements = [
     {
       id: 1,
-      title: 'Petualang Pemula',
-      description: 'Kunjungi 5 destinasi',
+      title: "Petualang Pemula",
+      description: "Kunjungi 5 destinasi",
       icon: Globe,
       completed: true,
-      progress: '5/5',
+      progress: "5/5",
     },
     {
       id: 2,
-      title: 'Pengambil Foto Profesional',
-      description: 'Upload 10 foto destinasi',
+      title: "Pengambil Foto Profesional",
+      description: "Upload 10 foto destinasi",
       icon: Camera,
       completed: false,
-      progress: '3/10',
+      progress: "3/10",
     },
     {
       id: 3,
-      title: 'Petualang Sejati',
-      description: 'Kunjungi 25 destinasi',
+      title: "Petualang Sejati",
+      description: "Kunjungi 25 destinasi",
       icon: Award,
       completed: false,
-      progress: '5/25',
+      progress: "5/25",
     },
     {
       id: 4,
-      title: 'Pemberi Rating',
-      description: 'Beri rating pada 20 destinasi',
+      title: "Pemberi Rating",
+      description: "Beri rating pada 20 destinasi",
       icon: Zap,
       completed: true,
-      progress: '20/20',
+      progress: "20/20",
     },
   ];
 
@@ -64,10 +56,7 @@ export default function AchievementScreen() {
       <View style={styles.container}>
         {/* Header */}
         <View style={styles.header}>
-          <TouchableOpacity
-            style={styles.backButton}
-            onPress={() => navigation.goBack()}
-          >
+          <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
             <ChevronLeft size={24} color={colors.textPrimary} strokeWidth={2.5} />
           </TouchableOpacity>
           <View style={styles.headerContent}>
@@ -90,60 +79,26 @@ export default function AchievementScreen() {
               ]}
             />
           </View>
-          <Text style={styles.progressText}>
-            {Math.round((completedCount / achievements.length) * 100)}% Tercapai
-          </Text>
+          <Text style={styles.progressText}>{Math.round((completedCount / achievements.length) * 100)}% Tercapai</Text>
         </View>
 
         {/* Daftar Achievement */}
-        <ScrollView
-          style={styles.listContainer}
-          showsVerticalScrollIndicator={false}
-          bounces={false}
-        >
+        <ScrollView style={styles.listContainer} showsVerticalScrollIndicator={false} bounces={false}>
           {achievements.map((achievement) => {
             const IconComponent = achievement.icon;
             return (
-              <View
-                key={achievement.id}
-                style={[
-                  styles.achievementCard,
-                  achievement.completed && styles.achievementCardCompleted,
-                ]}
-              >
-                <View
-                  style={[
-                    styles.iconContainer,
-                    achievement.completed && styles.iconContainerCompleted,
-                  ]}
-                >
-                  <IconComponent
-                    size={24}
-                    color={
-                      achievement.completed ? colors.white : colors.textSecondary
-                    }
-                  />
+              <View key={achievement.id} style={[styles.achievementCard, achievement.completed && styles.achievementCardCompleted]}>
+                <View style={[styles.iconContainer, achievement.completed && styles.iconContainerCompleted]}>
+                  <IconComponent size={24} color={achievement.completed ? colors.white : colors.textSecondary} />
                 </View>
 
                 <View style={styles.contentContainer}>
-                  <Text style={styles.achievementTitle}>
-                    {achievement.title}
-                  </Text>
-                  <Text style={styles.achievementDescription}>
-                    {achievement.description}
-                  </Text>
+                  <Text style={styles.achievementTitle}>{achievement.title}</Text>
+                  <Text style={styles.achievementDescription}>{achievement.description}</Text>
                 </View>
 
                 <View style={styles.progressIndicator}>
-                  <Text
-                    style={[
-                      styles.progressIndicatorText,
-                      achievement.completed &&
-                        styles.progressIndicatorTextCompleted,
-                    ]}
-                  >
-                    {achievement.progress}
-                  </Text>
+                  <Text style={[styles.progressIndicatorText, achievement.completed && styles.progressIndicatorTextCompleted]}>{achievement.progress}</Text>
                 </View>
               </View>
             );
@@ -164,8 +119,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   header: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderBottomWidth: 1,
@@ -175,22 +130,22 @@ const styles = StyleSheet.create({
   },
   backButton: {
     padding: 8,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
   },
   headerContent: {
     flex: 1,
   },
   title: {
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: "700",
     color: colors.textPrimary,
     marginBottom: 2,
   },
   subtitle: {
     fontSize: 12,
     color: colors.textSecondary,
-    fontWeight: '500',
+    fontWeight: "500",
   },
   progressSection: {
     paddingHorizontal: 16,
@@ -203,18 +158,18 @@ const styles = StyleSheet.create({
     height: 8,
     backgroundColor: colors.border,
     borderRadius: 4,
-    overflow: 'hidden',
+    overflow: "hidden",
     marginBottom: 8,
   },
   progressFill: {
-    height: '100%',
+    height: "100%",
     backgroundColor: colors.primary,
     borderRadius: 4,
   },
   progressText: {
     fontSize: 12,
     color: colors.textSecondary,
-    fontWeight: '600',
+    fontWeight: "600",
   },
   listContainer: {
     flex: 1,
@@ -222,8 +177,8 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   achievementCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     backgroundColor: colors.white,
     paddingHorizontal: 12,
     paddingVertical: 14,
@@ -242,8 +197,8 @@ const styles = StyleSheet.create({
     height: 48,
     borderRadius: 24,
     backgroundColor: colors.bgLight,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
   },
   iconContainerCompleted: {
     backgroundColor: colors.white,
@@ -253,14 +208,14 @@ const styles = StyleSheet.create({
   },
   achievementTitle: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: "700",
     color: colors.textPrimary,
     marginBottom: 2,
   },
   achievementDescription: {
     fontSize: 11,
     color: colors.textSecondary,
-    fontWeight: '400',
+    fontWeight: "400",
   },
   progressIndicator: {
     backgroundColor: colors.bgLight,
@@ -270,7 +225,7 @@ const styles = StyleSheet.create({
   },
   progressIndicatorText: {
     fontSize: 11,
-    fontWeight: '600',
+    fontWeight: "600",
     color: colors.textSecondary,
   },
   progressIndicatorTextCompleted: {

@@ -1,26 +1,10 @@
-import React, { useState } from 'react';
-import {
-  StatusBar,
-  StyleSheet,
-  Text,
-  View,
-  ScrollView,
-  TouchableOpacity,
-  Switch,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import {
-  ChevronLeft,
-  Bell,
-  Moon,
-  Globe,
-  ShieldCheck,
-  Info,
-  ChevronRight,
-} from 'lucide-react-native';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation } from "@react-navigation/native";
+import { Bell, ChevronLeft, ChevronRight, Globe, Info, Moon, ShieldCheck } from "lucide-react-native";
+import { useState } from "react";
+import { ScrollView, StatusBar, StyleSheet, Switch, Text, TouchableOpacity, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
-import { colors } from '../../assets/theme';
+import { colors } from "../../assets/theme";
 
 /**
  * SettingsScreen - Halaman Pengaturan
@@ -35,13 +19,13 @@ export default function SettingsScreen() {
 
   const settingsSections = [
     {
-      title: 'Notifikasi & Suara',
+      title: "Notifikasi & Suara",
       items: [
         {
-          id: 'notifications',
-          label: 'Notifikasi Push',
-          description: 'Terima update tentang destinasi baru',
-          type: 'toggle',
+          id: "notifications",
+          label: "Notifikasi Push",
+          description: "Terima update tentang destinasi baru",
+          type: "toggle",
           icon: Bell,
           value: notifications,
           onToggle: setNotifications,
@@ -49,13 +33,13 @@ export default function SettingsScreen() {
       ],
     },
     {
-      title: 'Tampilan',
+      title: "Tampilan",
       items: [
         {
-          id: 'darkMode',
-          label: 'Mode Gelap',
-          description: 'Gunakan tema gelap untuk mata lebih nyaman',
-          type: 'toggle',
+          id: "darkMode",
+          label: "Mode Gelap",
+          description: "Gunakan tema gelap untuk mata lebih nyaman",
+          type: "toggle",
           icon: Moon,
           value: darkMode,
           onToggle: setDarkMode,
@@ -63,33 +47,33 @@ export default function SettingsScreen() {
       ],
     },
     {
-      title: 'Data & Privasi',
+      title: "Data & Privasi",
       items: [
         {
-          id: 'offlineMode',
-          label: 'Mode Offline',
-          description: 'Gunakan cache data lokal',
-          type: 'toggle',
+          id: "offlineMode",
+          label: "Mode Offline",
+          description: "Gunakan cache data lokal",
+          type: "toggle",
           icon: Globe,
           value: offlineMode,
           onToggle: setOfflineMode,
         },
         {
-          id: 'privacy',
-          label: 'Kebijakan Privasi',
-          type: 'link',
+          id: "privacy",
+          label: "Kebijakan Privasi",
+          type: "link",
           icon: ShieldCheck,
         },
       ],
     },
     {
-      title: 'Tentang Aplikasi',
+      title: "Tentang Aplikasi",
       items: [
         {
-          id: 'version',
-          label: 'Versi Aplikasi',
-          value: '1.0.0',
-          type: 'info',
+          id: "version",
+          label: "Versi Aplikasi",
+          value: "1.0.0",
+          type: "info",
           icon: Info,
         },
       ],
@@ -103,10 +87,7 @@ export default function SettingsScreen() {
       <View style={styles.container}>
         {/* Header */}
         <View style={styles.header}>
-          <TouchableOpacity
-            style={styles.backButton}
-            onPress={() => navigation.goBack()}
-          >
+          <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
             <ChevronLeft size={24} color={colors.textPrimary} strokeWidth={2.5} />
           </TouchableOpacity>
           <View style={styles.headerContent}>
@@ -115,11 +96,7 @@ export default function SettingsScreen() {
         </View>
 
         {/* Settings */}
-        <ScrollView
-          style={styles.listContainer}
-          showsVerticalScrollIndicator={false}
-          bounces={false}
-        >
+        <ScrollView style={styles.listContainer} showsVerticalScrollIndicator={false} bounces={false}>
           {settingsSections.map((section, sectionIdx) => (
             <View key={sectionIdx} style={styles.section}>
               <Text style={styles.sectionTitle}>{section.title}</Text>
@@ -128,26 +105,14 @@ export default function SettingsScreen() {
                 const IconComponent = item.icon;
                 const isLast = itemIdx === section.items.length - 1;
 
-                if (item.type === 'toggle') {
+                if (item.type === "toggle") {
                   return (
-                    <View
-                      key={item.id}
-                      style={[
-                        styles.settingItem,
-                        !isLast && styles.settingItemBorder,
-                      ]}
-                    >
+                    <View key={item.id} style={[styles.settingItem, !isLast && styles.settingItemBorder]}>
                       <View style={styles.settingItemLeft}>
-                        <IconComponent
-                          size={20}
-                          color={colors.primary}
-                          style={styles.settingIcon}
-                        />
+                        <IconComponent size={20} color={colors.primary} style={styles.settingIcon} />
                         <View style={styles.settingContent}>
                           <Text style={styles.settingLabel}>{item.label}</Text>
-                          <Text style={styles.settingDescription}>
-                            {item.description}
-                          </Text>
+                          <Text style={styles.settingDescription}>{item.description}</Text>
                         </View>
                       </View>
                       <Switch
@@ -161,45 +126,21 @@ export default function SettingsScreen() {
                       />
                     </View>
                   );
-                } else if (item.type === 'link') {
+                } else if (item.type === "link") {
                   return (
-                    <TouchableOpacity
-                      key={item.id}
-                      style={[
-                        styles.settingItem,
-                        !isLast && styles.settingItemBorder,
-                      ]}
-                      activeOpacity={0.7}
-                    >
+                    <TouchableOpacity key={item.id} style={[styles.settingItem, !isLast && styles.settingItemBorder]} activeOpacity={0.7}>
                       <View style={styles.settingItemLeft}>
-                        <IconComponent
-                          size={20}
-                          color={colors.primary}
-                          style={styles.settingIcon}
-                        />
+                        <IconComponent size={20} color={colors.primary} style={styles.settingIcon} />
                         <Text style={styles.settingLabel}>{item.label}</Text>
                       </View>
-                      <ChevronRight
-                        size={18}
-                        color={colors.textSecondary}
-                      />
+                      <ChevronRight size={18} color={colors.textSecondary} />
                     </TouchableOpacity>
                   );
-                } else if (item.type === 'info') {
+                } else if (item.type === "info") {
                   return (
-                    <View
-                      key={item.id}
-                      style={[
-                        styles.settingItem,
-                        !isLast && styles.settingItemBorder,
-                      ]}
-                    >
+                    <View key={item.id} style={[styles.settingItem, !isLast && styles.settingItemBorder]}>
                       <View style={styles.settingItemLeft}>
-                        <IconComponent
-                          size={20}
-                          color={colors.primary}
-                          style={styles.settingIcon}
-                        />
+                        <IconComponent size={20} color={colors.primary} style={styles.settingIcon} />
                         <Text style={styles.settingLabel}>{item.label}</Text>
                       </View>
                       <Text style={styles.settingValue}>{item.value}</Text>
@@ -226,8 +167,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   header: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderBottomWidth: 1,
@@ -237,15 +178,15 @@ const styles = StyleSheet.create({
   },
   backButton: {
     padding: 8,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
   },
   headerContent: {
     flex: 1,
   },
   title: {
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: "700",
     color: colors.textPrimary,
   },
   listContainer: {
@@ -259,17 +200,17 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: "700",
     color: colors.textSecondary,
-    textTransform: 'uppercase',
+    textTransform: "uppercase",
     paddingHorizontal: 16,
     paddingVertical: 10,
     letterSpacing: 0.5,
   },
   settingItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     paddingHorizontal: 16,
     paddingVertical: 12,
   },
@@ -279,8 +220,8 @@ const styles = StyleSheet.create({
   },
   settingItemLeft: {
     flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 12,
   },
   settingIcon: {
@@ -291,19 +232,19 @@ const styles = StyleSheet.create({
   },
   settingLabel: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: "600",
     color: colors.textPrimary,
     marginBottom: 2,
   },
   settingDescription: {
     fontSize: 11,
     color: colors.textSecondary,
-    fontWeight: '400',
+    fontWeight: "400",
   },
   settingValue: {
     fontSize: 12,
     color: colors.textSecondary,
-    fontWeight: '500',
+    fontWeight: "500",
   },
   spacer: {
     height: 20,

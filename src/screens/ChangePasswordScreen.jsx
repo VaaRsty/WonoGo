@@ -1,18 +1,9 @@
-import React, { useState } from 'react';
-import {
-  StatusBar,
-  StyleSheet,
-  Text,
-  View,
-  ScrollView,
-  TextInput,
-  TouchableOpacity,
-  Alert,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { ChevronLeft, Lock } from 'lucide-react-native';
+import { ChevronLeft, Lock } from "lucide-react-native";
+import { useState } from "react";
+import { Alert, ScrollView, StatusBar, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
-import { colors } from '../../assets/theme';
+import { colors } from "../../assets/theme";
 
 /**
  * ChangePasswordScreen - Halaman untuk user ganti password
@@ -26,9 +17,9 @@ export default function ChangePasswordScreen({ navigation }) {
    * confirmPassword: konfirmasi password baru
    */
   const [passwordData, setPasswordData] = useState({
-    oldPassword: '',
-    newPassword: '',
-    confirmPassword: '',
+    oldPassword: "",
+    newPassword: "",
+    confirmPassword: "",
   });
 
   /**
@@ -70,38 +61,38 @@ export default function ChangePasswordScreen({ navigation }) {
    */
   const handleChangePassword = () => {
     if (!passwordData.oldPassword.trim()) {
-      Alert.alert('Error', 'Password lama tidak boleh kosong!');
+      Alert.alert("Error", "Password lama tidak boleh kosong!");
       return;
     }
 
     if (!passwordData.newPassword.trim()) {
-      Alert.alert('Error', 'Password baru tidak boleh kosong!');
+      Alert.alert("Error", "Password baru tidak boleh kosong!");
       return;
     }
 
     if (!passwordData.confirmPassword.trim()) {
-      Alert.alert('Error', 'Konfirmasi password tidak boleh kosong!');
+      Alert.alert("Error", "Konfirmasi password tidak boleh kosong!");
       return;
     }
 
     if (passwordData.newPassword.length < 6) {
-      Alert.alert('Error', 'Password baru minimal 6 karakter!');
+      Alert.alert("Error", "Password baru minimal 6 karakter!");
       return;
     }
 
     if (passwordData.newPassword !== passwordData.confirmPassword) {
-      Alert.alert('Error', 'Password baru dan konfirmasi tidak cocok!');
+      Alert.alert("Error", "Password baru dan konfirmasi tidak cocok!");
       return;
     }
 
     if (passwordData.oldPassword === passwordData.newPassword) {
-      Alert.alert('Error', 'Password baru tidak boleh sama dengan password lama!');
+      Alert.alert("Error", "Password baru tidak boleh sama dengan password lama!");
       return;
     }
 
-    Alert.alert('Sukses', 'Password berhasil diubah!');
+    Alert.alert("Sukses", "Password berhasil diubah!");
     // TODO: Send password change request to API/Database
-    
+
     // Navigate back setelah berhasil
     navigation.goBack();
   };
@@ -119,26 +110,17 @@ export default function ChangePasswordScreen({ navigation }) {
 
       {/* Header */}
       <View style={styles.headerBar}>
-        <TouchableOpacity
-          onPress={handleBackPress}
-          activeOpacity={0.7}
-        >
+        <TouchableOpacity onPress={handleBackPress} activeOpacity={0.7}>
           <ChevronLeft size={24} color={colors.textPrimary} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Ganti Password</Text>
         <View style={{ width: 24 }} />
       </View>
 
-      <ScrollView
-        style={styles.container}
-        showsVerticalScrollIndicator={false}
-        bounces={false}
-      >
+      <ScrollView style={styles.container} showsVerticalScrollIndicator={false} bounces={false}>
         {/* Info Alert */}
         <View style={styles.infoBox}>
-          <Text style={styles.infoText}>
-            Password harus minimal 6 karakter dan tidak boleh sama dengan password lama
-          </Text>
+          <Text style={styles.infoText}>Password harus minimal 6 karakter dan tidak boleh sama dengan password lama</Text>
         </View>
 
         {/* Old Password Input */}
@@ -146,14 +128,7 @@ export default function ChangePasswordScreen({ navigation }) {
           <Text style={styles.label}>Password Lama</Text>
           <View style={styles.inputContainer}>
             <Lock size={18} color={colors.textSecondary} />
-            <TextInput
-              style={styles.input}
-              placeholder="Masukkan password lama..."
-              placeholderTextColor={colors.textSecondary}
-              value={passwordData.oldPassword}
-              onChangeText={handleOldPasswordChange}
-              secureTextEntry={true}
-            />
+            <TextInput style={styles.input} placeholder="Masukkan password lama..." placeholderTextColor={colors.textSecondary} value={passwordData.oldPassword} onChangeText={handleOldPasswordChange} secureTextEntry={true} />
           </View>
         </View>
 
@@ -162,14 +137,7 @@ export default function ChangePasswordScreen({ navigation }) {
           <Text style={styles.label}>Password Baru</Text>
           <View style={styles.inputContainer}>
             <Lock size={18} color={colors.textSecondary} />
-            <TextInput
-              style={styles.input}
-              placeholder="Masukkan password baru..."
-              placeholderTextColor={colors.textSecondary}
-              value={passwordData.newPassword}
-              onChangeText={handleNewPasswordChange}
-              secureTextEntry={true}
-            />
+            <TextInput style={styles.input} placeholder="Masukkan password baru..." placeholderTextColor={colors.textSecondary} value={passwordData.newPassword} onChangeText={handleNewPasswordChange} secureTextEntry={true} />
           </View>
         </View>
 
@@ -178,14 +146,7 @@ export default function ChangePasswordScreen({ navigation }) {
           <Text style={styles.label}>Konfirmasi Password Baru</Text>
           <View style={styles.inputContainer}>
             <Lock size={18} color={colors.textSecondary} />
-            <TextInput
-              style={styles.input}
-              placeholder="Masukkan ulang password baru..."
-              placeholderTextColor={colors.textSecondary}
-              value={passwordData.confirmPassword}
-              onChangeText={handleConfirmPasswordChange}
-              secureTextEntry={true}
-            />
+            <TextInput style={styles.input} placeholder="Masukkan ulang password baru..." placeholderTextColor={colors.textSecondary} value={passwordData.confirmPassword} onChangeText={handleConfirmPasswordChange} secureTextEntry={true} />
           </View>
         </View>
 
@@ -198,14 +159,8 @@ export default function ChangePasswordScreen({ navigation }) {
                 style={[
                   styles.strengthFill,
                   {
-                    width: `${Math.min(
-                      (passwordData.newPassword.length / 12) * 100,
-                      100
-                    )}%`,
-                    backgroundColor:
-                      passwordData.newPassword.length >= 12
-                        ? colors.primary
-                        : '#FFA500',
+                    width: `${Math.min((passwordData.newPassword.length / 12) * 100, 100)}%`,
+                    backgroundColor: passwordData.newPassword.length >= 12 ? colors.primary : "#FFA500",
                   },
                 ]}
               />
@@ -214,24 +169,17 @@ export default function ChangePasswordScreen({ navigation }) {
               style={[
                 styles.strengthText,
                 {
-                  color:
-                    passwordData.newPassword.length >= 12
-                      ? colors.primary
-                      : '#FFA500',
+                  color: passwordData.newPassword.length >= 12 ? colors.primary : "#FFA500",
                 },
               ]}
             >
-              {passwordData.newPassword.length >= 12 ? 'Kuat' : 'Sedang'}
+              {passwordData.newPassword.length >= 12 ? "Kuat" : "Sedang"}
             </Text>
           </View>
         )}
 
         {/* Submit Button */}
-        <TouchableOpacity
-          style={styles.submitButton}
-          onPress={handleChangePassword}
-          activeOpacity={0.8}
-        >
+        <TouchableOpacity style={styles.submitButton} onPress={handleChangePassword} activeOpacity={0.8}>
           <Text style={styles.submitButtonText}>Ubah Password</Text>
         </TouchableOpacity>
 
@@ -247,9 +195,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.bgLight,
   },
   headerBar: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
     paddingHorizontal: 16,
     paddingVertical: 16,
     backgroundColor: colors.white,
@@ -258,7 +206,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: "700",
     color: colors.textPrimary,
   },
   container: {
@@ -267,7 +215,7 @@ const styles = StyleSheet.create({
     paddingVertical: 20,
   },
   infoBox: {
-    backgroundColor: '#E3F2FD',
+    backgroundColor: "#E3F2FD",
     borderRadius: 8,
     padding: 12,
     marginBottom: 24,
@@ -277,20 +225,20 @@ const styles = StyleSheet.create({
   infoText: {
     fontSize: 12,
     color: colors.primary,
-    fontWeight: '500',
+    fontWeight: "500",
   },
   formGroup: {
     marginBottom: 16,
   },
   label: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: "700",
     color: colors.textPrimary,
     marginBottom: 8,
   },
   inputContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: 8,
@@ -310,7 +258,7 @@ const styles = StyleSheet.create({
   },
   strengthLabel: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: "600",
     color: colors.textPrimary,
     marginBottom: 8,
   },
@@ -319,26 +267,26 @@ const styles = StyleSheet.create({
     backgroundColor: colors.border,
     borderRadius: 4,
     marginBottom: 8,
-    overflow: 'hidden',
+    overflow: "hidden",
   },
   strengthFill: {
-    height: '100%',
+    height: "100%",
     borderRadius: 4,
   },
   strengthText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: "600",
   },
   submitButton: {
     backgroundColor: colors.primary,
     paddingVertical: 14,
     borderRadius: 10,
-    alignItems: 'center',
+    alignItems: "center",
     marginTop: 16,
   },
   submitButtonText: {
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: "700",
     color: colors.white,
   },
   spacer: {

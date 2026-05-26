@@ -41,16 +41,19 @@ export default function DetailScreen({ route }) {
           throw new Error('Destination ID tidak ditemukan');
         }
 
+        console.log('[DetailScreen] Fetching destination with ID:', id);
+
         // GET request ke MockAPI
         const response = await fetch(
           `https://6a13214978d0434e0d5dd3a4.mockapi.io/blogs/${id}`
         );
 
         if (!response.ok) {
-          throw new Error(`HTTP Error: ${response.status}`);
+          throw new Error(`HTTP Error: ${response.status} - Destination tidak ditemukan di API`);
         }
 
         const data = await response.json();
+        console.log('[DetailScreen] API Response:', data);
         setDetailDestination(data);
 
         // TODO: Fetch reviews khusus untuk destinasi ini
@@ -61,14 +64,30 @@ export default function DetailScreen({ route }) {
         // setDestinationReviews(reviewsData);
 
       } catch (err) {
-        console.error('Error fetching destination detail:', err);
+        console.error('[DetailScreen] Error fetching destination detail:', err);
         setError(err.message);
 
         // Fallback ke mock data jika API error
         const id = route?.params?.destinationId;
-        const found = destinations.find((dest) => dest.id === id);
+        console.log('[DetailScreen] Menggunakan fallback data untuk ID:', id);
+        
+        // Coba cari dengan format ID berbeda (blog-1, blog-2, dll)
+        let found = destinations.find((dest) => dest.id === id);
+        
+        // Fallback: cari berdasarkan index jika format ID berbeda
+        if (!found && !isNaN(id)) {
+          const index = parseInt(id) - 1; // MockAPI biasanya ID mulai dari 1
+          found = destinations[index];
+        }
+        
         setDetailDestination(found || destinations[0] || {});
-        setDestinationReviews(reviews[id] || []);
+        
+        // Set reviews dari mock data
+        if (found?.id) {
+          setDestinationReviews(reviews[found.id] || []);
+        } else {
+          setDestinationReviews([]);
+        }
       } finally {
         setIsLoading(false);
       }

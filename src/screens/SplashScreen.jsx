@@ -1,13 +1,6 @@
-import React, { useEffect } from 'react';
-import {
-  StatusBar,
-  StyleSheet,
-  View,
-  Image,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-
-import { colors } from '../../assets/theme';
+import { useEffect } from "react";
+import { Image, StatusBar, StyleSheet, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 /**
  * SplashScreen - Halaman pembuka aplikasi
@@ -20,7 +13,7 @@ export default function SplashScreen({ navigation }) {
      * Memberikan waktu kepada user untuk melihat branding logo
      */
     const timer = setTimeout(() => {
-      navigation.replace('Login');
+      navigation.replace("Login");
     }, 1500);
 
     return () => clearTimeout(timer);
@@ -32,16 +25,10 @@ export default function SplashScreen({ navigation }) {
 
       <View style={styles.container}>
         {/* Logo/Brand Image */}
-        <Image
-          source={require('../../assets/images/wonogo/wonogo_logo.png')}
-          style={styles.logo}
-          resizeMode="contain"
-        />
+        <Image source={require("../../assets/images/wonogo/wonogo_logo.png")} style={styles.logo} resizeMode="contain" />
 
         {/* Brand Name */}
-        <View style={styles.textContainer}>
-          {/* Placeholder text - bisa diganti dengan Image jika ada logo text */}
-        </View>
+        <View style={styles.textContainer}>{/* Placeholder text - bisa diganti dengan Image jika ada logo text */}</View>
       </View>
     </SafeAreaView>
   );
@@ -50,13 +37,13 @@ export default function SplashScreen({ navigation }) {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: "#FFFFFF",
   },
   container: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "#FFFFFF",
   },
   logo: {
     width: 380,

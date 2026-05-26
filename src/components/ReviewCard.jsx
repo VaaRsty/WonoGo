@@ -1,8 +1,7 @@
-import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from "react-native";
 
-import { colors } from '../../assets/theme';
-import RatingComponent from './RatingComponent';
+import { colors } from "../../assets/theme";
+import RatingComponent from "./RatingComponent";
 
 /**
  * ReviewCard - Komponen untuk menampilkan single review/komentar
@@ -21,11 +20,7 @@ export default function ReviewCard({ review }) {
 
         {/* Rating display (non-interactive) */}
         <View style={styles.ratingSection}>
-          <RatingComponent
-            rating={review.rating}
-            interactive={false}
-            size={16}
-          />
+          <RatingComponent rating={review.rating} interactive={false} size={16} />
         </View>
       </View>
 
@@ -57,7 +52,7 @@ const styles = StyleSheet.create({
   },
   userName: {
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: "700",
     color: colors.textPrimary,
     marginBottom: 4,
   },

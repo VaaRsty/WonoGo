@@ -1,17 +1,11 @@
-import React, { useState, useMemo } from 'react';
-import {
-  StatusBar,
-  StyleSheet,
-  Text,
-  View,
-  ScrollView,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useMemo, useState } from "react";
+import { ScrollView, StatusBar, StyleSheet, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
-import { destinations } from '../data/destinations';
-import { colors } from '../../assets/theme';
-import SearchBar from '../components/SearchBar';
-import ItemSmall from '../components/ItemSmall';
+import { colors } from "../../assets/theme";
+import ItemSmall from "../components/ItemSmall";
+import SearchBar from "../components/SearchBar";
+import { destinations } from "../data/destinations";
 
 /**
  * SearchPage - Halaman khusus untuk search destinasi
@@ -22,7 +16,7 @@ export default function SearchPage() {
    * State untuk mengelola search phrase
    * searchPhrase: menyimpan teks yang diketik user di search box
    */
-  const [searchPhrase, setSearchPhrase] = useState('');
+  const [searchPhrase, setSearchPhrase] = useState("");
   const [bookmarkedIds, setBookmarkedIds] = useState([]);
 
   /**
@@ -34,17 +28,11 @@ export default function SearchPage() {
       return [];
     }
 
-    return destinations.filter(
-      (d) =>
-        d.title.toLowerCase().includes(searchPhrase.toLowerCase()) ||
-        d.description.toLowerCase().includes(searchPhrase.toLowerCase())
-    );
+    return destinations.filter((d) => d.title.toLowerCase().includes(searchPhrase.toLowerCase()) || d.description.toLowerCase().includes(searchPhrase.toLowerCase()));
   }, [searchPhrase]);
 
   const toggleBookmark = (id) => {
-    setBookmarkedIds((prev) =>
-      prev.includes(id) ? prev.filter((bid) => bid !== id) : [...prev, id]
-    );
+    setBookmarkedIds((prev) => (prev.includes(id) ? prev.filter((bid) => bid !== id) : [...prev, id]));
   };
 
   return (
@@ -53,34 +41,20 @@ export default function SearchPage() {
 
       <View style={styles.container}>
         {/* Search Bar Component */}
-        <SearchBar
-          searchPhrase={searchPhrase}
-          setSearchPhrase={setSearchPhrase}
-        />
+        <SearchBar searchPhrase={searchPhrase} setSearchPhrase={setSearchPhrase} />
 
         {/* Results */}
-        <ScrollView
-          style={styles.content}
-          showsVerticalScrollIndicator={false}
-          bounces={false}
-        >
+        <ScrollView style={styles.content} showsVerticalScrollIndicator={false} bounces={false}>
           {searchPhrase.trim().length > 0 && (
             <>
               <View style={styles.resultsHeader}>
-                <Text style={styles.resultsCount}>
-                  {filteredDestinations.length} hasil ditemukan
-                </Text>
+                <Text style={styles.resultsCount}>{filteredDestinations.length} hasil ditemukan</Text>
               </View>
 
               {filteredDestinations.length > 0 ? (
                 <View style={styles.resultsList}>
                   {filteredDestinations.map((item) => (
-                    <ItemSmall
-                      key={item.id}
-                      item={item}
-                      isBookmarked={bookmarkedIds.includes(item.id)}
-                      onPress={toggleBookmark}
-                    />
+                    <ItemSmall key={item.id} item={item} isBookmarked={bookmarkedIds.includes(item.id)} onPress={toggleBookmark} />
                   ))}
                 </View>
               ) : (
@@ -93,9 +67,7 @@ export default function SearchPage() {
 
           {searchPhrase.trim().length === 0 && (
             <View style={styles.initialState}>
-              <Text style={styles.initialText}>
-                Mulai cari destinasi favorit kamu
-              </Text>
+              <Text style={styles.initialText}>Mulai cari destinasi favorit kamu</Text>
             </View>
           )}
 
@@ -123,31 +95,31 @@ const styles = StyleSheet.create({
   },
   resultsCount: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: "700",
     color: colors.textPrimary,
   },
   resultsList: {
     paddingHorizontal: 16,
   },
   emptyState: {
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     paddingVertical: 60,
   },
   emptyText: {
     fontSize: 14,
     color: colors.textSecondary,
-    fontWeight: '600',
+    fontWeight: "600",
   },
   initialState: {
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     paddingVertical: 60,
   },
   initialText: {
     fontSize: 14,
     color: colors.textSecondary,
-    fontWeight: '500',
+    fontWeight: "500",
   },
   spacer: {
     height: 20,

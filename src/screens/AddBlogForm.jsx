@@ -1,26 +1,19 @@
-import React, { useState } from 'react';
-import {
-  StatusBar,
-  StyleSheet,
-  Text,
-  View,
-  ScrollView,
-  TextInput,
-  TouchableOpacity,
-  Alert,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { ChevronLeft } from 'lucide-react-native';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation } from "@react-navigation/native";
+import { ChevronLeft, Image as ImageIcon } from "lucide-react-native";
+import { useState } from "react";
+import { ActivityIndicator, Alert, Image, ScrollView, StatusBar, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import * as ImagePicker from "expo-image-picker";
+import * as FileSystem from "expo-file-system";
 
-import { colors } from '../../assets/theme';
+import { colors } from "../../assets/theme";
 
 const CATEGORIES = [
-  { id: 'Alam', label: 'Alam' },
-  { id: 'Candi', label: 'Candi' },
-  { id: 'Festival', label: 'Festival' },
-  { id: 'Kuliner', label: 'Kuliner' },
-  { id: 'Budaya', label: 'Budaya' },
+  { id: "Alam", label: "Alam" },
+  { id: "Candi", label: "Candi" },
+  { id: "Festival", label: "Festival" },
+  { id: "Kuliner", label: "Kuliner" },
+  { id: "Budaya", label: "Budaya" },
 ];
 
 /**
@@ -36,10 +29,16 @@ export default function AddBlogForm() {
    * Menggunakan single state object untuk manage title, content, dan category
    */
   const [formData, setFormData] = useState({
-    title: '',
-    content: '',
-    category: 'Alam',
+    title: "",
+    content: "",
+    category: "Alam",
+    image: null,
   });
+
+  /**
+   * State untuk mengelola loading state saat submit
+   */
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   /**
    * Callback untuk menangani perubahan text di field Judul
@@ -75,26 +74,101 @@ export default function AddBlogForm() {
   };
 
   /**
-   * Callback untuk handle submit form
-   * Validasi form dan mengirim data (placeholder untuk API call)
+   * Callback untuk menangani pemilihan gambar dari galeri
+   * Menggunakan expo-image-picker untuk memilih gambar
+   * Convert ke Base64 untuk di-kirim ke MockAPI
    */
-  const handleSubmit = () => {
+  const handlePickImage = async () => {
+    try {
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: [ImagePicker.MediaType.IMAGE],
+        allowsEditing: true,
+        aspect: [16, 9],
+        quality: 0.8,
+      });
+
+      if (!result.canceled) {
+        const imageUri = result.assets[0].uri;
+
+        // ===== Convert image ke Base64 untuk MockAPI =====
+        const base64 = await FileSystem.readAsStringAsync(imageUri, {
+          encoding: FileSystem.EncodingType.Base64,
+        });
+
+        // Simpan base64 string di state
+        setFormData((prev) => ({
+          ...prev,
+          image: `data:image/jpeg;base64,${base64}`,
+        }));
+      }
+    } catch (err) {
+      console.error('Error picking image:', err);
+      Alert.alert('Error', 'Gagal memilih gambar');
+    }
+  };
+
+  /**
+   * Callback untuk menghapus gambar yang dipilih
+   */
+  const handleRemoveImage = () => {
+    setFormData((prev) => ({
+      ...prev,
+      image: null,
+    }));
+  };
+
+  /**   * Callback untuk handle submit form
+   * Validasi form dan mengirim data ke server via API
+   * Method: POST
+   * Endpoint: /api/blogs
+   */
+  const handleSubmit = async () => {
     if (!formData.title.trim() || !formData.content.trim()) {
-      Alert.alert('Error', 'Judul dan konten harus diisi!');
+      Alert.alert("Error", "Judul dan konten harus diisi!");
       return;
     }
 
-    Alert.alert('Sukses', `Destinasi "${formData.title}" telah ditambahkan!`);
-    // TODO: Send data to backend/API
-    
-    // Reset form
-    setFormData({
-      title: '',
-      content: '',
-      category: 'Alam',
-    });
+    try {
+      setIsSubmitting(true);
 
-    navigation.goBack();
+      /**
+       * ===== POST Request: Mengirim blog/destinasi baru ke server =====
+       * Endpoint: POST /blogs
+       * Body: {title, category, description, image, rating, totalLikes, totalComments, createdAt}
+       */
+      const response = await fetch('https://6a13214978d0434e0d5dd3a4.mockapi.io/blogs', {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(formData),
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP Error: ${response.status}`);
+      }
+
+      const result = await response.json();
+
+      // Tampilkan success message
+      Alert.alert("Sukses", `Destinasi "${formData.title}" telah ditambahkan!`);
+
+      // Reset form
+      setFormData({
+        title: "",
+        content: "",
+        category: "Alam",
+        image: null,
+      });
+
+      // Kembali ke halaman sebelumnya
+      navigation.goBack();
+    } catch (err) {
+      console.error("Error posting blog:", err);
+      Alert.alert("Gagal", `Terjadi kesalahan saat menambahkan destinasi: ${err.message}`);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -104,21 +178,14 @@ export default function AddBlogForm() {
       <View style={styles.container}>
         {/* Header */}
         <View style={styles.header}>
-          <TouchableOpacity
-            style={styles.backButton}
-            onPress={() => navigation.goBack()}
-          >
+          <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
             <ChevronLeft size={24} color={colors.textPrimary} strokeWidth={2.5} />
           </TouchableOpacity>
           <Text style={styles.title}>Tambah Destinasi</Text>
         </View>
 
         {/* Form Content */}
-        <ScrollView
-          style={styles.content}
-          showsVerticalScrollIndicator={false}
-          bounces={false}
-        >
+        <ScrollView style={styles.content} showsVerticalScrollIndicator={false} bounces={false}>
           {/* Field: Judul */}
           <View style={styles.formGroup}>
             <Text style={styles.label}>Judul Destinasi</Text>
@@ -138,26 +205,39 @@ export default function AddBlogForm() {
             <Text style={styles.label}>Kategori</Text>
             <View style={styles.categoryContainer}>
               {CATEGORIES.map((cat) => (
-                <TouchableOpacity
-                  key={cat.id}
-                  style={[
-                    styles.categoryButton,
-                    formData.category === cat.id && styles.categoryButtonActive,
-                  ]}
-                  onPress={() => handleCategorySelect(cat.id)}
-                  activeOpacity={0.7}
-                >
-                  <Text
-                    style={[
-                      styles.categoryButtonText,
-                      formData.category === cat.id && styles.categoryButtonTextActive,
-                    ]}
-                  >
-                    {cat.label}
-                  </Text>
+                <TouchableOpacity key={cat.id} style={[styles.categoryButton, formData.category === cat.id && styles.categoryButtonActive]} onPress={() => handleCategorySelect(cat.id)} activeOpacity={0.7}>
+                  <Text style={[styles.categoryButtonText, formData.category === cat.id && styles.categoryButtonTextActive]}>{cat.label}</Text>
                 </TouchableOpacity>
               ))}
             </View>
+          </View>
+
+          {/* Field: Gambar */}
+          <View style={styles.formGroup}>
+            <Text style={styles.label}>Gambar Destinasi</Text>
+            
+            {formData.image ? (
+              <View style={styles.imagePreviewContainer}>
+                <Image source={{ uri: formData.image }} style={styles.imagePreview} />
+                <TouchableOpacity
+                  style={styles.removeImageButton}
+                  onPress={handleRemoveImage}
+                  activeOpacity={0.7}
+                >
+                  <Text style={styles.removeImageText}>✕</Text>
+                </TouchableOpacity>
+              </View>
+            ) : (
+              <TouchableOpacity
+                style={styles.imagePicker}
+                onPress={handlePickImage}
+                activeOpacity={0.7}
+              >
+                <ImageIcon size={32} color={colors.primary} />
+                <Text style={styles.imagePickerText}>Pilih Gambar</Text>
+                <Text style={styles.imagePickerSubtext}>dari galeri</Text>
+              </TouchableOpacity>
+            )}
           </View>
 
           {/* Field: Konten/Deskripsi */}
@@ -176,12 +256,15 @@ export default function AddBlogForm() {
           </View>
 
           {/* Tombol Submit */}
-          <TouchableOpacity
-            style={styles.submitButton}
-            onPress={handleSubmit}
-            activeOpacity={0.8}
-          >
-            <Text style={styles.submitButtonText}>Tambahkan Destinasi</Text>
+          <TouchableOpacity style={[styles.submitButton, isSubmitting && styles.submitButtonDisabled]} onPress={handleSubmit} activeOpacity={0.8} disabled={isSubmitting}>
+            {isSubmitting ? (
+              <>
+                <ActivityIndicator size="small" color={colors.white} style={{ marginRight: 8 }} />
+                <Text style={styles.submitButtonText}>Menambahkan...</Text>
+              </>
+            ) : (
+              <Text style={styles.submitButtonText}>Tambahkan Destinasi</Text>
+            )}
           </TouchableOpacity>
 
           <View style={styles.spacer} />
@@ -200,8 +283,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   header: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderBottomWidth: 1,
@@ -214,7 +297,7 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: "700",
     color: colors.textPrimary,
   },
   content: {
@@ -227,7 +310,7 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: "700",
     color: colors.textPrimary,
     marginBottom: 8,
   },
@@ -248,8 +331,8 @@ const styles = StyleSheet.create({
     height: 200,
   },
   categoryContainer: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
+    flexDirection: "row",
+    flexWrap: "wrap",
     gap: 8,
   },
   categoryButton: {
@@ -266,23 +349,78 @@ const styles = StyleSheet.create({
   },
   categoryButtonText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: "600",
     color: colors.textPrimary,
   },
   categoryButtonTextActive: {
     color: colors.white,
   },
+  // ===== Image Picker Styles =====
+  imagePicker: {
+    borderWidth: 2,
+    borderStyle: "dashed",
+    borderColor: colors.primary,
+    borderRadius: 10,
+    paddingVertical: 30,
+    paddingHorizontal: 16,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#F0F9FF",
+    gap: 8,
+  },
+  imagePickerText: {
+    fontSize: 14,
+    fontWeight: "600",
+    color: colors.primary,
+  },
+  imagePickerSubtext: {
+    fontSize: 12,
+    color: colors.textSecondary,
+  },
+  imagePreviewContainer: {
+    position: "relative",
+    borderRadius: 10,
+    overflow: "hidden",
+    backgroundColor: colors.bgLight,
+  },
+  imagePreview: {
+    width: "100%",
+    height: 200,
+    borderRadius: 10,
+  },
+  removeImageButton: {
+    position: "absolute",
+    top: 8,
+    right: 8,
+    backgroundColor: "rgba(0, 0, 0, 0.6)",
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  removeImageText: {
+    fontSize: 18,
+    color: colors.white,
+    fontWeight: "700",
+  },
   submitButton: {
     backgroundColor: colors.primary,
     paddingVertical: 14,
     borderRadius: 10,
-    alignItems: 'center',
+    alignItems: "center",
+    justifyContent: "center",
+    flexDirection: "row",
     marginTop: 20,
     elevation: 2,
   },
+  submitButtonDisabled: {
+    backgroundColor: colors.primary,
+    opacity: 0.6,
+  },
   submitButtonText: {
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: "700",
     color: colors.white,
   },
   spacer: {
