@@ -1,33 +1,16 @@
-import React, { useState, useMemo, useRef, useEffect } from 'react';
-import {
-  StatusBar,
-  StyleSheet,
-  Text,
-  View,
-  ScrollView,
-  TouchableOpacity,
-  Dimensions,
-  Animated,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { Image } from 'expo-image';
-import {
-  MapPin,
-  Clock,
-  Ticket,
-  Bookmark,
-  Star,
-  Share2,
-  ChevronLeft,
-} from 'lucide-react-native';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation } from "@react-navigation/native";
+import { Image } from "expo-image";
+import { Bookmark, ChevronLeft, Clock, MapPin, Share2, Star, Ticket } from "lucide-react-native";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Animated, ActivityIndicator, Dimensions, StatusBar, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
-import { destinations } from '../data/destinations';
-import { reviews } from '../data/reviews';
-import { colors } from '../../assets/theme';
-import ReviewCard from '../components/ReviewCard';
+import { colors } from "../../assets/theme";
+import ReviewCard from "../components/ReviewCard";
+import { destinations } from "../data/destinations";
+import { reviews } from "../data/reviews";
 
-const { width: screenWidth } = Dimensions.get('window');
+const { width: screenWidth } = Dimensions.get("window");
 
 /**
  * DetailScreen - Halaman detail destinasi
@@ -37,13 +20,65 @@ const { width: screenWidth } = Dimensions.get('window');
 export default function DetailScreen({ route }) {
   // Hook navigasi untuk berpindah antar screen
   const navigation = useNavigation();
-  
+
   const [isSaved, setIsSaved] = useState(false);
 
-  // ===== ANIMASI: Inisialisasi nilai scroll untuk menggerakkan header dan bottom bar =====
+  // ===== STATE: API Fetching untuk Detail Destinasi =====
+  const [detailDestination, setDetailDestination] = useState({});
+  const [destinationReviews, setDestinationReviews] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  // ===== API: Fetch detail destinasi dari MockAPI berdasarkan ID =====
+  useEffect(() => {
+    const fetchDestinationDetail = async () => {
+      try {
+        setIsLoading(true);
+        setError(null);
+
+        const id = route?.params?.destinationId;
+        if (!id) {
+          throw new Error('Destination ID tidak ditemukan');
+        }
+
+        // GET request ke MockAPI
+        const response = await fetch(
+          `https://6a13214978d0434e0d5dd3a4.mockapi.io/blogs/${id}`
+        );
+
+        if (!response.ok) {
+          throw new Error(`HTTP Error: ${response.status}`);
+        }
+
+        const data = await response.json();
+        setDetailDestination(data);
+
+        // TODO: Fetch reviews khusus untuk destinasi ini
+        // const reviewsResponse = await fetch(
+        //   `https://6a13214978d0434e0d5dd3a4.mockapi.io/blogs/${id}/reviews`
+        // );
+        // const reviewsData = await reviewsResponse.json();
+        // setDestinationReviews(reviewsData);
+
+      } catch (err) {
+        console.error('Error fetching destination detail:', err);
+        setError(err.message);
+
+        // Fallback ke mock data jika API error
+        const id = route?.params?.destinationId;
+        const found = destinations.find((dest) => dest.id === id);
+        setDetailDestination(found || destinations[0] || {});
+        setDestinationReviews(reviews[id] || []);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchDestinationDetail();
+  }, [route?.params?.destinationId]);
   // Menggunakan useRef agar Animated.Value tetap stabil dan tidak memicu re-render
   const scrollY = useRef(new Animated.Value(0)).current;
-  
+
   // ===== ANIMASI: Opacity untuk efek fade-in saat halaman pertama kali dibuka =====
   // Ini akan dijalankan saat component mount menggunakan useEffect
   const fadeInOpacity = useRef(new Animated.Value(0)).current;
@@ -53,7 +88,7 @@ export default function DetailScreen({ route }) {
   const headerTranslateY = scrollY.interpolate({
     inputRange: [0, 100],
     outputRange: [0, -80], // Header bergeser ke atas (-80) saat scroll mencapai 100
-    extrapolate: 'clamp',
+    extrapolate: "clamp",
   });
 
   // ===== ANIMASI: Hitung posisi bottom bar berdasarkan scroll =====
@@ -61,7 +96,7 @@ export default function DetailScreen({ route }) {
   const bottomBarTranslateY = scrollY.interpolate({
     inputRange: [0, 100],
     outputRange: [0, 80], // Bottom bar bergeser ke bawah (80) saat scroll mencapai 100
-    extrapolate: 'clamp',
+    extrapolate: "clamp",
   });
 
   // ===== ANIMASI: Parallax Scroll untuk Hero Image =====
@@ -70,7 +105,7 @@ export default function DetailScreen({ route }) {
   const parallaxTranslateY = scrollY.interpolate({
     inputRange: [0, 150], // Kurangi dari 200 ke 150 (lebih responsive)
     outputRange: [0, -50], // Kurangi dari -60 ke -50 (lebih subtle)
-    extrapolate: 'clamp',
+    extrapolate: "clamp",
   });
 
   // ===== ANIMASI: Jalankan fade-in animation saat component mount =====
@@ -83,15 +118,6 @@ export default function DetailScreen({ route }) {
     }).start();
   }, [fadeInOpacity]);
 
-  // Mencari destinasi berdasarkan ID dari route parameters
-  const detailDestination = useMemo(() => {
-    const id = route?.params?.destinationId;
-    const found = destinations.find((dest) => dest.id === id);
-    
-    // Fallback ke destinasi pertama jika tidak ditemukan
-    return found || destinations[0] || {};
-  }, [route?.params?.destinationId]);
-
   /**
    * toggleSave - Fungsi untuk toggle state bookmark
    */
@@ -103,16 +129,31 @@ export default function DetailScreen({ route }) {
     <SafeAreaView style={styles.safeArea}>
       <StatusBar barStyle="dark-content" backgroundColor={colors.bgLight} />
 
+      {/* ===== Loading State ===== */}
+      {isLoading && (
+        <View style={styles.loadingContainer}>
+          <ActivityIndicator size="large" color={colors.primary} />
+          <Text style={styles.loadingText}>Memuat detail destinasi...</Text>
+        </View>
+      )}
+
+      {/* ===== Error State ===== */}
+      {error && !isLoading && (
+        <View style={styles.errorContainer}>
+          <Text style={styles.errorText}>⚠️ Error: {error}</Text>
+          <Text style={styles.errorSubtext}>Menampilkan data dari cache</Text>
+        </View>
+      )}
+
+      {/* ===== Content - Hanya tampil jika tidak loading ===== */}
+      {!isLoading && (
       <Animated.ScrollView
         style={styles.container}
         showsVerticalScrollIndicator={false}
         // ===== ANIMASI: Tangkap posisi scroll vertikal =====
         // Menggunakan Animated.event untuk mengirimkan nilai scroll ke scrollY
         // nativeDriver: true memindahkan kalkulasi ke GPU untuk performa lebih baik
-        onScroll={Animated.event(
-          [{ nativeEvent: { contentOffset: { y: scrollY } } }],
-          { useNativeDriver: true }
-        )}
+        onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: true })}
         scrollEventThrottle={16} // Kirim event setiap 16ms untuk smooth animation
       >
         {/* Gambar Lokasi Penuh di Atas */}
@@ -126,11 +167,7 @@ export default function DetailScreen({ route }) {
             },
           ]}
         >
-          <Image
-            source={detailDestination.image}
-            style={styles.heroImage}
-            contentFit="cover"
-          />
+          <Image source={detailDestination.image} style={styles.heroImage} contentFit="cover" />
         </Animated.View>
 
         {/* ===== ANIMASI: Animated View untuk Header yang bergerak ke atas ===== */}
@@ -144,10 +181,7 @@ export default function DetailScreen({ route }) {
             },
           ]}
         >
-          <TouchableOpacity
-            style={styles.backButton}
-            onPress={() => navigation.goBack()}
-          >
+          <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
             <ChevronLeft size={24} color={colors.white} strokeWidth={3} />
           </TouchableOpacity>
           <TouchableOpacity style={styles.shareButton}>
@@ -164,11 +198,7 @@ export default function DetailScreen({ route }) {
               <Text style={styles.title}>{detailDestination.title}</Text>
             </View>
             <TouchableOpacity style={styles.bookmarkButton} onPress={toggleSave}>
-              <Bookmark
-                size={24}
-                color={isSaved ? colors.primary : colors.textSecondary}
-                fill={isSaved ? colors.primary : 'none'}
-              />
+              <Bookmark size={24} color={isSaved ? colors.primary : colors.textSecondary} fill={isSaved ? colors.primary : "none"} />
             </TouchableOpacity>
           </View>
 
@@ -178,13 +208,9 @@ export default function DetailScreen({ route }) {
               <View style={styles.ratingBox}>
                 <View style={styles.ratingRow}>
                   <Star size={16} color={colors.accent} fill={colors.accent} />
-                  <Text style={styles.ratingValue}>
-                    {detailDestination.rating || 'N/A'}
-                  </Text>
+                  <Text style={styles.ratingValue}>{detailDestination.rating || "N/A"}</Text>
                 </View>
-                <Text style={styles.reviewCount}>
-                  ({detailDestination.reviews || 0} ulasan)
-                </Text>
+                <Text style={styles.reviewCount}>({detailDestination.reviews || 0} ulasan)</Text>
               </View>
             </View>
           )}
@@ -218,9 +244,7 @@ export default function DetailScreen({ route }) {
           {/* Deskripsi Lengkap */}
           <View style={styles.descriptionSection}>
             <Text style={styles.sectionTitle}>Tentang Destinasi</Text>
-            <Text style={styles.descriptionText}>
-              {detailDestination.description}
-            </Text>
+            <Text style={styles.descriptionText}>{detailDestination.description}</Text>
           </View>
 
           {/* Informasi Tambahan */}
@@ -229,17 +253,13 @@ export default function DetailScreen({ route }) {
               {detailDestination.bestTime && (
                 <View style={styles.infoItem}>
                   <Text style={styles.infoItemLabel}>Waktu Terbaik Berkunjung</Text>
-                  <Text style={styles.infoItemValue}>
-                    {detailDestination.bestTime}
-                  </Text>
+                  <Text style={styles.infoItemValue}>{detailDestination.bestTime}</Text>
                 </View>
               )}
               {detailDestination.difficulty && (
                 <View style={styles.infoItem}>
                   <Text style={styles.infoItemLabel}>Tingkat Kesulitan</Text>
-                  <Text style={styles.infoItemValue}>
-                    {detailDestination.difficulty}
-                  </Text>
+                  <Text style={styles.infoItemValue}>{detailDestination.difficulty}</Text>
                 </View>
               )}
             </View>
@@ -264,16 +284,11 @@ export default function DetailScreen({ route }) {
             <View style={styles.reviewsSection}>
               <View style={styles.reviewsHeader}>
                 <Text style={styles.sectionTitle}>Ulasan Pengunjung</Text>
-                <Text style={styles.reviewsCount}>
-                  {reviews[detailDestination.id].length}
-                </Text>
+                <Text style={styles.reviewsCount}>{reviews[detailDestination.id].length}</Text>
               </View>
 
               {reviews[detailDestination.id].map((review) => (
-                <ReviewCard
-                  key={review.id}
-                  review={review}
-                />
+                <ReviewCard key={review.id} review={review} />
               ))}
             </View>
           )}
@@ -282,9 +297,11 @@ export default function DetailScreen({ route }) {
           <View style={styles.spacer} />
         </View>
       </Animated.ScrollView>
+      )}
 
       {/* ===== ANIMASI: Animated View untuk Bottom Bar yang bergerak ke bawah ===== */}
       {/* Bottom bar akan hilang saat pengguna membaca konten dengan scroll ke bawah */}
+      {!isLoading && (
       <Animated.View
         style={[
           styles.floatingButtonContainer,
@@ -295,14 +312,11 @@ export default function DetailScreen({ route }) {
         ]}
       >
         {/* Tulis Review Button - Full Width */}
-        <TouchableOpacity
-          style={styles.reviewButton}
-          onPress={() => navigation.navigate('AddReview')}
-          activeOpacity={0.8}
-        >
+        <TouchableOpacity style={styles.reviewButton} onPress={() => navigation.navigate("AddReview")} activeOpacity={0.8}>
           <Text style={styles.reviewButtonText}>Tulis Review</Text>
         </TouchableOpacity>
       </Animated.View>
+      )}
     </SafeAreaView>
   );
 }
@@ -312,6 +326,39 @@ const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
     backgroundColor: colors.bgLight,
+  },
+  // ===== Loading Container =====
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: colors.bgLight,
+  },
+  loadingText: {
+    marginTop: 12,
+    fontSize: 14,
+    color: colors.textSecondary,
+    fontFamily: 'Poppins-Regular',
+  },
+  // ===== Error Container =====
+  errorContainer: {
+    padding: 16,
+    backgroundColor: '#FFEBEE',
+    borderRadius: 8,
+    margin: 16,
+    marginTop: 12,
+  },
+  errorText: {
+    color: '#C62828',
+    fontSize: 14,
+    fontWeight: '600',
+    marginBottom: 4,
+    fontFamily: 'Poppins-SemiBold',
+  },
+  errorSubtext: {
+    color: '#E53935',
+    fontSize: 12,
+    fontFamily: 'Poppins-Regular',
   },
   // Kontainer utama dengan scroll capabilities.
   container: {
@@ -324,12 +371,12 @@ const styles = StyleSheet.create({
   },
   // Header overlay di atas gambar dengan flexDirection: 'row' dan justifyContent: 'space-between'.
   headerOverlay: {
-    position: 'absolute',
+    position: "absolute",
     top: 12,
     left: 0,
     right: 0,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    justifyContent: "space-between",
     paddingHorizontal: 16,
     zIndex: 10,
   },
@@ -338,27 +385,27 @@ const styles = StyleSheet.create({
     height: 40,
     borderRadius: 20,
     backgroundColor: colors.white,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
     elevation: 4,
   },
   backButton: {
     paddingVertical: 8,
     paddingHorizontal: 8,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
   },
   shareButton: {
     paddingVertical: 8,
     paddingHorizontal: 8,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
   },
   backText: {
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: "700",
     color: colors.white,
-    textShadowColor: 'rgba(0, 0, 0, 0.8)',
+    textShadowColor: "rgba(0, 0, 0, 0.8)",
     textShadowOffset: { width: 1, height: 1 },
     textShadowRadius: 3,
   },
@@ -371,9 +418,9 @@ const styles = StyleSheet.create({
   // Baris judul menggunakan flexDirection: 'row' dengan justifyContent: 'space-between'
   // untuk memposisikan judul di kiri dan bookmark button di kanan.
   titleRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "flex-start",
     marginBottom: 12,
     gap: 12,
   },
@@ -382,20 +429,20 @@ const styles = StyleSheet.create({
   },
   category: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: "600",
     color: colors.primary,
     marginBottom: 4,
   },
   title: {
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: "700",
     color: colors.textPrimary,
     lineHeight: 24,
   },
   bookmarkButton: {
     padding: 8,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
   },
   // Rating container untuk menampilkan star dan jumlah review.
   ratingContainer: {
@@ -406,18 +453,18 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 10,
     borderRadius: 8,
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 4,
   },
   ratingRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 4,
   },
   ratingValue: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: "700",
     color: colors.textPrimary,
   },
   reviewCount: {
@@ -427,30 +474,30 @@ const styles = StyleSheet.create({
   },
   // Meta item untuk lokasi dengan ikon dan text.
   metaItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 8,
     marginBottom: 16,
   },
   metaText: {
     fontSize: 13,
     color: colors.textPrimary,
-    fontWeight: '500',
+    fontWeight: "500",
     flex: 1,
   },
   // Info row menggunakan flexDirection: 'row' dengan justifyContent: 'space-between'
   // untuk menampilkan jam operasional dan harga tiket menyamping.
   infoRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    justifyContent: "space-between",
     gap: 12,
     marginBottom: 16,
   },
   // Setiap info box menggunakan flex: 0.48 dan flexDirection: 'row' dengan alignItems: 'center'.
   infoBox: {
     flex: 0.48,
-    flexDirection: 'row',
-    alignItems: 'flex-start',
+    flexDirection: "row",
+    alignItems: "flex-start",
     backgroundColor: colors.white,
     paddingHorizontal: 12,
     paddingVertical: 10,
@@ -465,11 +512,11 @@ const styles = StyleSheet.create({
   infoLabel: {
     fontSize: 11,
     color: colors.textSecondary,
-    fontWeight: '500',
+    fontWeight: "500",
   },
   infoValue: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: "700",
     color: colors.textPrimary,
     marginTop: 2,
   },
@@ -479,7 +526,7 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: "700",
     color: colors.textPrimary,
     marginBottom: 8,
   },
@@ -487,11 +534,11 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: colors.textPrimary,
     lineHeight: 20,
-    fontWeight: '400',
+    fontWeight: "400",
   },
   // Informasi tambahan dengan dua item side-by-side.
   additionalInfoSection: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: 12,
     marginBottom: 16,
   },
@@ -507,12 +554,12 @@ const styles = StyleSheet.create({
   infoItemLabel: {
     fontSize: 11,
     color: colors.textSecondary,
-    fontWeight: '500',
+    fontWeight: "500",
     marginBottom: 4,
   },
   infoItemValue: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: "600",
     color: colors.textPrimary,
   },
   // Fasilitas section dengan grid wrap.
@@ -520,8 +567,8 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   facilitiesGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
+    flexDirection: "row",
+    flexWrap: "wrap",
     gap: 8,
   },
   facilityChip: {
@@ -534,7 +581,7 @@ const styles = StyleSheet.create({
   },
   facilityText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: "600",
     color: colors.chipText,
   },
   // Reviews section dengan list ulasan
@@ -542,14 +589,14 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   reviewsHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
     marginBottom: 12,
   },
   reviewsCount: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: "600",
     color: colors.accent,
     backgroundColor: colors.accentLight,
     paddingHorizontal: 10,
@@ -562,7 +609,7 @@ const styles = StyleSheet.create({
   },
   // Floating button container yang menempel di bawah screen.
   floatingButtonContainer: {
-    position: 'absolute',
+    position: "absolute",
     bottom: 0,
     left: 0,
     right: 0,
@@ -571,7 +618,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderTopWidth: 1,
     borderTopColor: colors.border,
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: 12,
   },
   // Tombol "Tulis Review" di bottom bar (full width).
@@ -580,12 +627,12 @@ const styles = StyleSheet.create({
     backgroundColor: colors.accent,
     paddingVertical: 14,
     borderRadius: 8,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
   },
   reviewButtonText: {
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: "700",
     color: colors.white,
   },
 });
