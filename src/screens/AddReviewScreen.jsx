@@ -75,17 +75,28 @@ export default function AddReviewScreen({ navigation, route }) {
       setIsSubmitting(true);
 
       // ===== GET destination ID dari route params =====
-      const destinationId = route?.params?.destinationId;
+      let destinationId = route?.params?.destinationId;
       if (!destinationId) {
         Alert.alert("Error", "Destination ID tidak ditemukan");
         return;
+      }
+
+      console.log('[AddReviewScreen] Submitting review for ID:', destinationId);
+
+      // ===== NORMALIZE ID: Extract numeric ID dari "blog-1" format =====
+      // Mock data format: "blog-1", "blog-2"
+      // API format: "1", "2"
+      let apiId = destinationId;
+      if (typeof destinationId === 'string' && destinationId.includes('-')) {
+        apiId = destinationId.split('-')[1];
+        console.log('[AddReviewScreen] Normalized ID format:', destinationId, '→', apiId);
       }
 
       // ===== POST Request ke MockAPI =====
       // TODO: Tunggu endpoint reviews di MockAPI tersedia
       // Untuk sekarang menggunakan pattern POST yang sudah disiapkan di laporan
       const response = await fetch(
-        `https://6a13214978d0434e0d5dd3a4.mockapi.io/blogs/${destinationId}/reviews`,
+        `https://6a13214978d0434e0d5dd3a4.mockapi.io/blogs/${apiId}/reviews`,
         {
           method: 'POST',
           headers: {

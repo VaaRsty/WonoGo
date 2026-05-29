@@ -1,10 +1,10 @@
 import { useNavigation, useRoute } from "@react-navigation/native";
-import { ChevronLeft, Trash2, Image as ImageIcon } from "lucide-react-native";
+import * as FileSystem from "expo-file-system";
+import * as ImagePicker from "expo-image-picker";
+import { ChevronLeft, Image as ImageIcon, Trash2 } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Alert, Image, ScrollView, StatusBar, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import * as ImagePicker from "expo-image-picker";
-import * as FileSystem from "expo-file-system";
 
 import { colors } from "../../assets/theme";
 
@@ -29,13 +29,19 @@ export default function EditBlogForm() {
 
   /**
    * State untuk mengelola data form
-   * Menggunakan single state object untuk manage title, content, dan category
+   * ===== Schema MockAPI =====
+   * title, category, description, image, openTime, price, rating, reviews, totalComments, createdAt
    */
   const [formData, setFormData] = useState({
     title: "",
-    content: "",
+    description: "",
     category: "Alam",
     image: null,
+    openTime: "08:00 - 17:00",
+    price: "Rp 0",
+    rating: 5,
+    reviews: 0,
+    totalComments: 0,
   });
 
   /**
@@ -74,11 +80,17 @@ export default function EditBlogForm() {
 
         const data = await response.json();
 
-        // Pre-fill form dengan data dari server
+        // Pre-fill form dengan data dari server (sesuai schema MockAPI)
         setFormData({
           title: data.title || "",
-          content: data.content || data.description || "",
+          description: data.description || "",
           category: data.category || "Alam",
+          image: null,
+          openTime: data.openTime || "08:00 - 17:00",
+          price: data.price || "Rp 0",
+          rating: data.rating || 5,
+          reviews: data.reviews || 0,
+          totalComments: data.totalComments || 0,
         });
       } catch (err) {
         console.error("Error fetching blog data:", err);
@@ -104,13 +116,33 @@ export default function EditBlogForm() {
   };
 
   /**
-   * Callback untuk menangani perubahan text di field Konten
-   * Memperbarui properti content dalam state formData
+   * Callback untuk menangani perubahan text di field Deskripsi
+   * Memperbarui properti description dalam state formData
    */
-  const handleContentChange = (text) => {
+  const handleDescriptionChange = (text) => {
     setFormData((prev) => ({
       ...prev,
-      content: text,
+      description: text,
+    }));
+  };
+
+  /**
+   * Callback untuk menangani perubahan text di field Jam Operasional
+   */
+  const handleOpenTimeChange = (text) => {
+    setFormData((prev) => ({
+      ...prev,
+      openTime: text,
+    }));
+  };
+
+  /**
+   * Callback untuk menangani perubahan text di field Harga
+   */
+  const handlePriceChange = (text) => {
+    setFormData((prev) => ({
+      ...prev,
+      price: text,
     }));
   };
 
@@ -154,8 +186,8 @@ export default function EditBlogForm() {
         }));
       }
     } catch (err) {
-      console.error('Error picking image:', err);
-      Alert.alert('Error', 'Gagal memilih gambar');
+      console.error("Error picking image:", err);
+      Alert.alert("Error", "Gagal memilih gambar");
     }
   };
 
@@ -171,12 +203,13 @@ export default function EditBlogForm() {
 
   /**
    * Callback untuk handle update/edit destinasi
-   * Method: PUT atau PATCH
-   * Endpoint: /api/blogs/:id
+   * Method: PUT
+   * Endpoint: PUT /blogs/:id
+   * ===== Sesuai Schema MockAPI =====
    */
   const handleUpdate = async () => {
-    if (!formData.title.trim() || !formData.content.trim()) {
-      Alert.alert("Error", "Judul dan konten harus diisi!");
+    if (!formData.title.trim() || !formData.description.trim() || !formData.openTime.trim() || !formData.price.trim()) {
+      Alert.alert("Error", "Semua field harus diisi!");
       return;
     }
 
@@ -186,8 +219,9 @@ export default function EditBlogForm() {
       /**
        * ===== PUT Request: Mengirim update destinasi ke server =====
        * Endpoint: PUT /blogs/:id
-       * Body: {title, category, description, image, rating, totalLikes, totalComments, createdAt}
+       * Body: {title, category, description, image, openTime, price, rating, reviews, totalComments, createdAt}
        */
+      console.log("[EditBlogForm] Updating data at MockAPI:", formData);
       const response = await fetch(`https://6a13214978d0434e0d5dd3a4.mockapi.io/blogs/${destinationId}`, {
         method: "PUT",
         headers: {
@@ -328,24 +362,16 @@ export default function EditBlogForm() {
           {/* Field: Gambar */}
           <View style={styles.formGroup}>
             <Text style={styles.label}>Gambar Destinasi</Text>
-            
+
             {formData.image ? (
               <View style={styles.imagePreviewContainer}>
                 <Image source={{ uri: formData.image }} style={styles.imagePreview} />
-                <TouchableOpacity
-                  style={styles.removeImageButton}
-                  onPress={handleRemoveImage}
-                  activeOpacity={0.7}
-                >
+                <TouchableOpacity style={styles.removeImageButton} onPress={handleRemoveImage} activeOpacity={0.7}>
                   <Text style={styles.removeImageText}>✕</Text>
                 </TouchableOpacity>
               </View>
             ) : (
-              <TouchableOpacity
-                style={styles.imagePicker}
-                onPress={handlePickImage}
-                activeOpacity={0.7}
-              >
+              <TouchableOpacity style={styles.imagePicker} onPress={handlePickImage} activeOpacity={0.7}>
                 <ImageIcon size={32} color={colors.primary} />
                 <Text style={styles.imagePickerText}>Pilih Gambar</Text>
                 <Text style={styles.imagePickerSubtext}>dari galeri</Text>
@@ -353,19 +379,31 @@ export default function EditBlogForm() {
             )}
           </View>
 
-          {/* Field: Konten */}
+          {/* Field: Deskripsi */}
           <View style={styles.formGroup}>
-            <Text style={styles.label}>Deskripsi Destinasi</Text>
+            <Text style={styles.label}>Deskripsi</Text>
             <TextInput
               style={[styles.input, styles.contentInput]}
-              placeholder="Masukkan deskripsi lengkap destinasi..."
+              placeholder="Masukkan deskripsi destinasi..."
               placeholderTextColor={colors.textSecondary}
-              value={formData.content}
-              onChangeText={handleContentChange}
+              value={formData.description}
+              onChangeText={handleDescriptionChange}
               multiline={true}
               numberOfLines={8}
               textAlignVertical="top"
             />
+          </View>
+
+          {/* Field: Jam Operasional */}
+          <View style={styles.formGroup}>
+            <Text style={styles.label}>Jam Operasional</Text>
+            <TextInput style={styles.input} placeholder="Contoh: 08:00 - 17:00" placeholderTextColor={colors.textSecondary} value={formData.openTime} onChangeText={handleOpenTimeChange} />
+          </View>
+
+          {/* Field: Harga Tiket */}
+          <View style={styles.formGroup}>
+            <Text style={styles.label}>Harga Tiket</Text>
+            <TextInput style={styles.input} placeholder="Contoh: Gratis atau Rp 50.000" placeholderTextColor={colors.textSecondary} value={formData.price} onChangeText={handlePriceChange} />
           </View>
 
           {/* Tombol Update */}

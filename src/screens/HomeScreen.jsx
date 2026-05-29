@@ -1,8 +1,8 @@
+import { useNavigation } from "@react-navigation/native";
 import { Cloud, Plus } from "lucide-react-native";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Animated, ScrollView, StatusBar, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useNavigation } from "@react-navigation/native";
 
 import { colors } from "../../assets/theme";
 import ItemSmall from "../components/ItemSmall";
@@ -53,17 +53,17 @@ export default function HomeScreen() {
         setIsLoading(true);
         setError(null);
 
-        console.log('[HomeScreen] Fetching destinations from API...');
+        console.log("[HomeScreen] Fetching destinations from API...");
 
         // ===== GET Request untuk mengambil semua destinasi =====
-        const response = await fetch('https://6a13214978d0434e0d5dd3a4.mockapi.io/blogs');
+        const response = await fetch("https://6a13214978d0434e0d5dd3a4.mockapi.io/blogs");
 
         if (!response.ok) {
           throw new Error(`HTTP Error: ${response.status} - Gagal fetch API`);
         }
 
         const data = await response.json();
-        console.log('[HomeScreen] API Response received:', data.length, 'items');
+        console.log("[HomeScreen] API Response received:", data.length, "items");
         setDestinationData(data || []);
 
         // Filter festival dari data yang diterima
@@ -72,11 +72,8 @@ export default function HomeScreen() {
       } catch (err) {
         console.error("[HomeScreen] Error fetching destinations:", err.message);
         setError(err.message);
-
-        // Fallback ke mock data jika API gagal
-        console.log('[HomeScreen] Menggunakan mock data sebagai fallback');
-        setDestinationData(destinations);
-        setFestivalData(destinations.filter((d) => d.category === "Festival"));
+        setDestinationData([]);
+        setFestivalData([]);
       } finally {
         setIsLoading(false);
       }
@@ -87,15 +84,13 @@ export default function HomeScreen() {
 
   const filteredDestinations = useMemo(() => {
     if (selectedCategory === "all") {
-      return destinationData.length > 0 ? destinationData : destinations;
+      return destinationData;
     }
-    const dataToUse = destinationData.length > 0 ? destinationData : destinations;
-    return dataToUse.filter((dest) => dest.category === selectedCategory);
+    return destinationData.filter((dest) => dest.category === selectedCategory);
   }, [selectedCategory, destinationData]);
 
   const featuredDestinations = useMemo(() => {
-    const dataToUse = destinationData.length > 0 ? destinationData : destinations;
-    return dataToUse.slice(0, 5);
+    return destinationData.slice(0, 5);
   }, [destinationData]);
 
   const festivals = useMemo(() => {
@@ -152,11 +147,7 @@ export default function HomeScreen() {
             <Text style={styles.greetingName}>{profileData.name}</Text>
           </View>
           <View style={styles.headerRightContainer}>
-            <TouchableOpacity
-              style={styles.addButton}
-              onPress={() => navigation.navigate('AddBlog')}
-              activeOpacity={0.7}
-            >
+            <TouchableOpacity style={styles.addButton} onPress={() => navigation.navigate("AddBlog")} activeOpacity={0.7}>
               <Plus size={24} color={colors.white} strokeWidth={2.5} />
             </TouchableOpacity>
             <View style={styles.weatherContainer}>

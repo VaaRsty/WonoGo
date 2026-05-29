@@ -1,12 +1,11 @@
-import { MapPin, Search, Plus } from "lucide-react-native";
+import { useNavigation } from "@react-navigation/native";
+import { MapPin, Plus, Search } from "lucide-react-native";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Animated, ScrollView, StatusBar, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useNavigation } from "@react-navigation/native";
 
 import { colors } from "../../assets/theme";
 import ItemSmall from "../components/ItemSmall";
-import { destinations } from "../data/destinations";
 
 const CATEGORIES = [
   { id: "all", label: "Semua" },
@@ -39,7 +38,6 @@ export default function ExploreScreen() {
    * Melakukan:
    * - Fetch data destinasi dari server
    * - Update state dengan data yang diterima
-   * - Fallback ke mock data jika API gagal
    */
   useEffect(() => {
     const fetchDestinations = async () => {
@@ -48,7 +46,7 @@ export default function ExploreScreen() {
         setError(null);
 
         // ===== GET Request untuk mengambil semua destinasi =====
-        const response = await fetch('https://6a13214978d0434e0d5dd3a4.mockapi.io/blogs');
+        const response = await fetch("https://6a13214978d0434e0d5dd3a4.mockapi.io/blogs");
 
         if (!response.ok) {
           throw new Error(`HTTP Error: ${response.status}`);
@@ -59,9 +57,7 @@ export default function ExploreScreen() {
       } catch (err) {
         console.error("Error fetching destinations:", err);
         setError(err.message);
-
-        // Fallback ke mock data jika API gagal
-        setDestinationData(destinations);
+        setDestinationData([]);
       } finally {
         setIsLoading(false);
       }
@@ -71,8 +67,7 @@ export default function ExploreScreen() {
   }, []);
 
   const filteredDestinations = useMemo(() => {
-    const dataToUse = destinationData.length > 0 ? destinationData : destinations;
-    let results = dataToUse;
+    let results = destinationData;
 
     if (selectedCategory !== "all") {
       results = results.filter((d) => d.category === selectedCategory);
@@ -126,11 +121,7 @@ export default function ExploreScreen() {
           <Search size={18} color={colors.textSecondary} />
           <TextInput style={styles.searchInput} placeholder="Cari destinasi..." placeholderTextColor={colors.textSecondary} value={searchQuery} onChangeText={setSearchQuery} />
         </View>
-        <TouchableOpacity
-          style={styles.addButton}
-          onPress={() => navigation.navigate('AddBlog')}
-          activeOpacity={0.7}
-        >
+        <TouchableOpacity style={styles.addButton} onPress={() => navigation.navigate("AddBlog")} activeOpacity={0.7}>
           <Plus size={24} color={colors.white} strokeWidth={2.5} />
         </TouchableOpacity>
       </View>
