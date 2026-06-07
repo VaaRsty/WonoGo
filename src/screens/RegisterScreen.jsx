@@ -1,10 +1,9 @@
 import { ChevronLeft, Lock, Mail, User } from "lucide-react-native";
 import { useState } from "react";
-import { Alert, ScrollView, StatusBar, StyleSheet, Text, TextInput, TouchableOpacity, View, ActivityIndicator } from "react-native";
+import { Alert, ScrollView, StatusBar, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { colors } from "../../assets/theme";
-import supabase from "../lib/supabase";
 
 /**
  * RegisterScreen - Halaman registrasi pengguna baru
@@ -24,8 +23,6 @@ export default function RegisterScreen({ navigation }) {
     password: "",
     confirmPassword: "",
   });
-
-  const [isLoading, setIsLoading] = useState(false);
 
   /**
    * Callback untuk menangani perubahan text di field Nama
@@ -76,7 +73,7 @@ export default function RegisterScreen({ navigation }) {
    * Callback untuk handle submit registrasi
    * Validasi semua field dan password match, kemudian navigate ke Login
    */
-  const handleRegister = async () => {
+  const handleRegister = () => {
     if (!registerData.name.trim() || !registerData.email.trim() || !registerData.password.trim() || !registerData.confirmPassword.trim()) {
       Alert.alert("Error", "Semua field harus diisi!");
       return;
@@ -97,37 +94,11 @@ export default function RegisterScreen({ navigation }) {
       return;
     }
 
-    try {
-      setIsLoading(true);
-      console.log("[RegisterScreen] Registering user with email:", registerData.email);
+    Alert.alert("Sukses", "Akun berhasil dibuat! Silakan login");
+    // TODO: Send register request to API
 
-      // Sign up the user with Supabase. Metadata is passed in options.data
-      const { data, error } = await supabase.auth.signUp({
-        email: registerData.email.trim(),
-        password: registerData.password,
-        options: {
-          data: {
-            name: registerData.name.trim(),
-            username: '@' + registerData.email.split('@')[0],
-          }
-        }
-      });
-
-      if (error) {
-        throw error;
-      }
-
-      console.log("[RegisterScreen] Registration success:", data.user?.id);
-      Alert.alert("Sukses", "Akun berhasil dibuat! Silakan login.");
-      
-      // Navigate kembali ke Login screen setelah registrasi sukses
-      navigation.navigate("Login");
-    } catch (error) {
-      console.error("[RegisterScreen] Error during signup:", error.message);
-      Alert.alert("Gagal Daftar", error.message || "Terjadi kesalahan saat pendaftaran.");
-    } finally {
-      setIsLoading(false);
-    }
+    // Navigate kembali ke Login screen setelah registrasi sukses
+    navigation.navigate("Login");
   };
 
   return (
@@ -137,7 +108,7 @@ export default function RegisterScreen({ navigation }) {
       <ScrollView style={styles.container} showsVerticalScrollIndicator={false} bounces={false}>
         {/* Header dengan Back Button */}
         <View style={styles.headerContainer}>
-          <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()} disabled={isLoading}>
+          <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
             <ChevronLeft size={24} color={colors.textPrimary} strokeWidth={2.5} />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>Daftar Akun Baru</Text>
@@ -150,7 +121,7 @@ export default function RegisterScreen({ navigation }) {
             <Text style={styles.label}>Nama Lengkap</Text>
             <View style={styles.inputContainer}>
               <User size={18} color={colors.textSecondary} />
-              <TextInput style={styles.input} placeholder="Masukkan nama lengkap..." placeholderTextColor={colors.textSecondary} value={registerData.name} onChangeText={handleNameChange} autoCapitalize="words" />
+              <TextInput style={styles.input} placeholder="Masukkan nama lengkap..." placeholderTextColor={colors.textSecondary} value={registerData.name} onChangeText={handleNameChange} />
             </View>
           </View>
 
@@ -159,7 +130,7 @@ export default function RegisterScreen({ navigation }) {
             <Text style={styles.label}>Email</Text>
             <View style={styles.inputContainer}>
               <Mail size={18} color={colors.textSecondary} />
-              <TextInput style={styles.input} placeholder="Masukkan email..." placeholderTextColor={colors.textSecondary} value={registerData.email} onChangeText={handleEmailChange} keyboardType="email-address" autoCapitalize="none" />
+              <TextInput style={styles.input} placeholder="Masukkan email..." placeholderTextColor={colors.textSecondary} value={registerData.email} onChangeText={handleEmailChange} keyboardType="email-address" />
             </View>
           </View>
 
@@ -168,7 +139,7 @@ export default function RegisterScreen({ navigation }) {
             <Text style={styles.label}>Password</Text>
             <View style={styles.inputContainer}>
               <Lock size={18} color={colors.textSecondary} />
-              <TextInput style={styles.input} placeholder="Minimal 6 karakter" placeholderTextColor={colors.textSecondary} value={registerData.password} onChangeText={handlePasswordChange} secureTextEntry={true} autoCapitalize="none" />
+              <TextInput style={styles.input} placeholder="Minimal 6 karakter" placeholderTextColor={colors.textSecondary} value={registerData.password} onChangeText={handlePasswordChange} secureTextEntry={true} />
             </View>
           </View>
 
@@ -177,22 +148,13 @@ export default function RegisterScreen({ navigation }) {
             <Text style={styles.label}>Konfirmasi Password</Text>
             <View style={styles.inputContainer}>
               <Lock size={18} color={colors.textSecondary} />
-              <TextInput style={styles.input} placeholder="Ketik ulang password" placeholderTextColor={colors.textSecondary} value={registerData.confirmPassword} onChangeText={handleConfirmPasswordChange} secureTextEntry={true} autoCapitalize="none" />
+              <TextInput style={styles.input} placeholder="Ketik ulang password" placeholderTextColor={colors.textSecondary} value={registerData.confirmPassword} onChangeText={handleConfirmPasswordChange} secureTextEntry={true} />
             </View>
           </View>
 
           {/* Register Button */}
-          <TouchableOpacity 
-            style={[styles.registerButton, isLoading && { opacity: 0.7 }]} 
-            onPress={handleRegister} 
-            activeOpacity={0.8}
-            disabled={isLoading}
-          >
-            {isLoading ? (
-              <ActivityIndicator size="small" color={colors.white} />
-            ) : (
-              <Text style={styles.registerButtonText}>Daftar</Text>
-            )}
+          <TouchableOpacity style={styles.registerButton} onPress={handleRegister} activeOpacity={0.8}>
+            <Text style={styles.registerButtonText}>Daftar</Text>
           </TouchableOpacity>
         </View>
 

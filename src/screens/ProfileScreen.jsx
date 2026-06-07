@@ -1,132 +1,28 @@
-import { useNavigation, useIsFocused } from "@react-navigation/native";
+import { useNavigation } from "@react-navigation/native";
 import { Image } from "expo-image";
 import { Award, ChevronRight, Heart, LogOut, Settings } from "lucide-react-native";
-import { useEffect, useState } from "react";
-import { ScrollView, StatusBar, StyleSheet, Text, TouchableOpacity, View, ActivityIndicator, Alert } from "react-native";
+import { ScrollView, StatusBar, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { colors } from "../../assets/theme";
-import supabase from "../lib/supabase";
+import { profileData } from "../data/profiledata";
 
 export default function ProfileScreen() {
   const navigation = useNavigation();
-  const isFocused = useIsFocused();
-  const [profile, setProfile] = useState({
-    name: "Loading...",
-    username: "@loading",
-    bio: "",
-    photo: null,
-    stats: {
-      posted: 0,
-      following: 0,
-      follower: 0,
-    }
-  });
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    if (isFocused) {
-      fetchUserProfile();
-    }
-  }, [isFocused]);
-
-  const fetchUserProfile = async () => {
-    try {
-      setIsLoading(true);
-      
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) {
-        navigation.replace("Login");
-        return;
-      }
-
-      // Fetch profile row
-      const { data: profileData, error: profileError } = await supabase
-        .from("profiles")
-        .select("*")
-        .eq("id", user.id)
-        .single();
-
-      if (profileError && profileError.code !== "PGRST116") {
-        throw profileError;
-      }
-
-      // Calculate stats
-      // 1. Destinations posted
-      const { count: postedCount } = await supabase
-        .from("destinations")
-        .select("*", { count: "exact", head: true })
-        .eq("author_id", user.id);
-
-      // 2. Itineraries planned
-      const { count: itineraryCount } = await supabase
-        .from("itineraries")
-        .select("*", { count: "exact", head: true })
-        .eq("user_id", user.id);
-
-      // 3. Bookmarks / Saved destinations
-      const { count: bookmarkCount } = await supabase
-        .from("bookmarks")
-        .select("*", { count: "exact", head: true })
-        .eq("user_id", user.id);
-
-      const name = profileData?.name || user.user_metadata?.name || user.email;
-      const username = profileData?.username || user.user_metadata?.username || ("@" + user.email.split("@")[0]);
-      const bio = profileData?.bio || "Penjelajah alam dan pencinta budaya lokal.";
-      const photo = profileData?.photo || null;
-
-      setProfile({
-        name,
-        username,
-        bio,
-        photo: photo ? { uri: photo } : require("../../assets/images/wonogo/profile.jpeg"),
-        stats: {
-          posted: postedCount || 0,
-          following: itineraryCount || 0,
-          follower: bookmarkCount || 0,
-        }
-      });
-    } catch (err) {
-      console.error("[ProfileScreen] Error fetching user profile:", err.message);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const handleLogout = () => {
-    Alert.alert("Keluar Akun", "Apakah Anda yakin ingin keluar dari WonoGo!?", [
-      {
-        text: "Batal",
-        style: "cancel"
-      },
-      {
-        text: "Keluar",
-        style: "destructive",
-        onPress: async () => {
-          try {
-            await supabase.auth.signOut();
-            navigation.replace("Login");
-          } catch (err) {
-            Alert.alert("Error", "Gagal keluar akun: " + err.message);
-          }
-        }
-      }
-    ]);
-  };
-
   const menuItems = [
     { id: "password", label: "Ganti Password", icon: Settings, route: "ChangePassword" },
     { id: "saved", label: "Destinasi Tersimpan", icon: Heart, route: "Saved" },
     { id: "achievements", label: "Pencapaian", icon: Award, route: "Achievement" },
     { id: "settings", label: "Pengaturan", icon: Settings, route: "Settings" },
-    { id: "logout", label: "Keluar", icon: LogOut, route: null, onPress: handleLogout },
+    { id: "logout", label: "Keluar", icon: LogOut, route: null },
   ];
 
   const handleMenuPress = (item) => {
-    if (item.onPress) {
-      item.onPress();
-    } else if (item.route) {
+    if (item.route) {
       navigation.navigate(item.route);
+    } else if (item.id === "logout") {
+      // Tambahkan logout logic di sini jika diperlukan
+      alert("Fitur logout akan diimplementasikan");
     }
   };
 
@@ -137,39 +33,33 @@ export default function ProfileScreen() {
       <ScrollView showsVerticalScrollIndicator={false} bounces={false}>
         {/* Profile Card */}
         <View style={styles.profileCard}>
-          {isLoading ? (
-            <ActivityIndicator size="large" color={colors.primary} style={{ paddingVertical: 40 }} />
-          ) : (
-            <>
-              <View style={styles.photoContainer}>
-                <Image source={profile.photo} style={styles.profilePhoto} contentFit="cover" />
-              </View>
+          <View style={styles.photoContainer}>
+            <Image source={profileData.photo} style={styles.profilePhoto} contentFit="cover" />
+          </View>
 
-              <Text style={styles.profileName}>{profile.name}</Text>
-              <Text style={styles.profileUsername}>{profile.username}</Text>
-              <Text style={styles.profileBio}>{profile.bio}</Text>
+          <Text style={styles.profileName}>{profileData.name}</Text>
+          <Text style={styles.profileUsername}>{profileData.username}</Text>
+          <Text style={styles.profileBio}>{profileData.bio}</Text>
 
-              {/* Statistik */}
-              <View style={styles.statsRow}>
-                <View style={styles.statBox}>
-                  <Text style={styles.statNumber}>{profile.stats.posted}</Text>
-                  <Text style={styles.statLabel}>Kontribusi</Text>
-                </View>
-                <View style={styles.statBox}>
-                  <Text style={styles.statNumber}>{profile.stats.following}</Text>
-                  <Text style={styles.statLabel}>Trip</Text>
-                </View>
-                <View style={styles.statBox}>
-                  <Text style={styles.statNumber}>{profile.stats.follower}</Text>
-                  <Text style={styles.statLabel}>Tersimpan</Text>
-                </View>
-              </View>
+          {/* Statistik */}
+          <View style={styles.statsRow}>
+            <View style={styles.statBox}>
+              <Text style={styles.statNumber}>{profileData.stats.posted}</Text>
+              <Text style={styles.statLabel}>Kunjungan</Text>
+            </View>
+            <View style={styles.statBox}>
+              <Text style={styles.statNumber}>{profileData.stats.following}</Text>
+              <Text style={styles.statLabel}>Rencana</Text>
+            </View>
+            <View style={styles.statBox}>
+              <Text style={styles.statNumber}>{profileData.stats.follower}</Text>
+              <Text style={styles.statLabel}>Rating</Text>
+            </View>
+          </View>
 
-              <TouchableOpacity style={styles.editButton} activeOpacity={0.8} onPress={() => navigation.navigate("EditProfile")}>
-                <Text style={styles.editButtonText}>Edit Profil</Text>
-              </TouchableOpacity>
-            </>
-          )}
+          <TouchableOpacity style={styles.editButton} activeOpacity={0.8} onPress={() => navigation.navigate("EditProfile")}>
+            <Text style={styles.editButtonText}>Edit Profil</Text>
+          </TouchableOpacity>
         </View>
 
         {/* Menu */}

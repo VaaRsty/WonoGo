@@ -1,23 +1,46 @@
 import { Calendar, ChevronDown, Clock, Edit2, MapPin, Plus, Trash2 } from "lucide-react-native";
-import { useState, useEffect } from "react";
-import { FlatList, Modal, ScrollView, StatusBar, StyleSheet, Text, TextInput, TouchableOpacity, View, ActivityIndicator, Alert } from "react-native";
+import { useState } from "react";
+import { FlatList, Modal, ScrollView, StatusBar, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useIsFocused } from "@react-navigation/native";
 
 import { colors } from "../../assets/theme";
-import supabase from "../lib/supabase";
+import { destinations } from "../data/destinations";
 
 /**
  * ItineraryScreen - Rencana Perjalanan dengan Planning Lengkap
  * Support multiple trips dengan tanggal, waktu kunjung, dan durasi
  */
 export default function ItineraryScreen() {
-  const isFocused = useIsFocused();
-  const [trips, setTrips] = useState([]);
-  const [allDestinations, setAllDestinations] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [trips, setTrips] = useState([
+    {
+      id: 1,
+      name: "Trip Wonosobo",
+      startDate: "2026-06-15",
+      endDate: "2026-06-17",
+      destinations: [
+        {
+          ...destinations[0],
+          visitTime: "06:00",
+          duration: 180, // minutes
+          order: 1,
+        },
+        {
+          ...destinations[2],
+          visitTime: "10:30",
+          duration: 120,
+          order: 2,
+        },
+        {
+          ...destinations[4],
+          visitTime: "14:00",
+          duration: 90,
+          order: 3,
+        },
+      ],
+    },
+  ]);
 
-  const [expandedTrip, setExpandedTrip] = useState(null);
+  const [expandedTrip, setExpandedTrip] = useState(1);
   const [showNewTripModal, setShowNewTripModal] = useState(false);
   const [newTripName, setNewTripName] = useState("");
   const [selectedDate, setSelectedDate] = useState("2026-06-15");
@@ -30,245 +53,98 @@ export default function ItineraryScreen() {
   const [editTime, setEditTime] = useState("06:00");
   const [editDuration, setEditDuration] = useState("60");
 
-  useEffect(() => {
-    if (isFocused) {
-      loadItineraryData();
-    }
-  }, [isFocused]);
-
-  const loadItineraryData = async () => {
-    try {
-      setIsLoading(true);
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) return;
-
-      // 1. Fetch itineraries and junction tables in a single query
-      const { data: itinerariesData, error: itineraryError } = await supabase
-        .from("itineraries")
-        .select(`
-          id,
-          name,
-          start_date,
-          end_date,
-          itinerary_destinations (
-            visit_time,
-            duration,
-            order_index,
-            destinations (
-              id,
-              title,
-              category,
-              image,
-              description,
-              open_time,
-              price,
-              rating,
-              reviews_count,
-              total_comments
-            )
-          )
-        `)
-        .eq("user_id", user.id)
-        .order("created_at", { ascending: false });
-
-      if (itineraryError) throw itineraryError;
-
-      // Map Supabase nested result into app-friendly trips state structure
-      const formattedTrips = (itinerariesData || []).map(trip => {
-        const tripDests = (trip.itinerary_destinations || []).map(item => {
-          const dest = item.destinations;
-          if (!dest) return null;
-          return {
-            id: String(dest.id),
-            title: dest.title,
-            name: dest.title, // Render expects dest.name
-            category: dest.category,
-            image: dest.image,
-            description: dest.description,
-            openTime: dest.open_time,
-            price: dest.price,
-            rating: Number(dest.rating),
-            reviews: dest.reviews_count,
-            totalComments: dest.total_comments,
-            visitTime: item.visit_time,
-            duration: item.duration,
-            order: item.order_index,
-          };
-        }).filter(Boolean);
-
-        return {
-          id: trip.id,
-          name: trip.name,
-          startDate: trip.start_date,
-          endDate: trip.end_date,
-          destinations: tripDests,
-        };
-      });
-
-      setTrips(formattedTrips);
-      if (formattedTrips.length > 0 && expandedTrip === null) {
-        setExpandedTrip(formattedTrips[0].id);
-      }
-
-      // 2. Fetch all destinations for the Search Dropdown
-      const { data: destinationsData, error: destError } = await supabase
-        .from("destinations")
-        .select("*")
-        .order("title", { ascending: true });
-
-      if (destError) throw destError;
-
-      const formattedDests = (destinationsData || []).map(item => ({
-        id: String(item.id),
-        title: item.title,
-        category: item.category,
-        image: item.image,
-        description: item.description,
-        openTime: item.open_time,
-        price: item.price,
-        rating: Number(item.rating),
-        reviews: item.reviews_count,
-        totalComments: item.total_comments,
-      }));
-
-      setAllDestinations(formattedDests);
-
-    } catch (err) {
-      console.error("[ItineraryScreen] Error loading itinerary data:", err.message);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const createNewTrip = async () => {
-    if (!newTripName.trim()) return;
-
-    try {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) return;
-
-      const { data, error } = await supabase
-        .from("itineraries")
-        .insert({
-          user_id: user.id,
-          name: newTripName.trim(),
-          start_date: selectedDate,
-          end_date: selectedDate,
-        })
-        .select()
-        .single();
-
-      if (error) throw error;
-
+  const createNewTrip = () => {
+    if (newTripName.trim()) {
+      const newTrip = {
+        id: Math.max(...trips.map((t) => t.id), 0) + 1,
+        name: newTripName,
+        startDate: selectedDate,
+        endDate: selectedDate,
+        destinations: [],
+      };
+      setTrips([...trips, newTrip]);
       setNewTripName("");
       setShowNewTripModal(false);
-      loadItineraryData();
-    } catch (err) {
-      console.error("[ItineraryScreen] Error creating trip:", err.message);
-      Alert.alert("Error", "Gagal membuat trip: " + err.message);
     }
   };
 
-  const removeFromTrip = async (tripId, destId) => {
-    try {
-      const { error } = await supabase
-        .from("itinerary_destinations")
-        .delete()
-        .eq("itinerary_id", tripId)
-        .eq("destination_id", Number(destId));
-
-      if (error) throw error;
-
-      loadItineraryData();
-    } catch (err) {
-      console.error("[ItineraryScreen] Error removing destination:", err.message);
-      Alert.alert("Error", "Gagal menghapus destinasi dari trip: " + err.message);
-    }
-  };
-
-  const deleteTrip = async (tripId) => {
-    Alert.alert("Hapus Trip", "Apakah Anda yakin ingin menghapus rencana perjalanan ini?", [
-      { text: "Batal", style: "cancel" },
-      {
-        text: "Hapus",
-        style: "destructive",
-        onPress: async () => {
-          try {
-            const { error } = await supabase
-              .from("itineraries")
-              .delete()
-              .eq("id", tripId);
-
-            if (error) throw error;
-
-            if (expandedTrip === tripId) {
-              setExpandedTrip(null);
+  const removeFromTrip = (tripId, destId) => {
+    setTrips(
+      trips.map((trip) =>
+        trip.id === tripId
+          ? {
+              ...trip,
+              destinations: trip.destinations.filter((d) => d.id !== destId),
             }
-            loadItineraryData();
-          } catch (err) {
-            console.error("[ItineraryScreen] Error deleting trip:", err.message);
-            Alert.alert("Error", "Gagal menghapus trip: " + err.message);
-          }
-        }
-      }
-    ]);
+          : trip,
+      ),
+    );
   };
 
-  const addDestinationToTrip = async (destination) => {
+  const deleteTrip = (tripId) => {
+    setTrips(trips.filter((trip) => trip.id !== tripId));
+    if (expandedTrip === tripId) {
+      setExpandedTrip(trips[0]?.id || null);
+    }
+  };
+
+  const addDestinationToTrip = (destination) => {
     if (!selectedTripId) return;
 
-    try {
-      const trip = trips.find((t) => t.id === selectedTripId);
-      const newOrder = (trip?.destinations?.length || 0) + 1;
+    const trip = trips.find((t) => t.id === selectedTripId);
+    const newOrder = (trip?.destinations?.length || 0) + 1;
 
-      const { error } = await supabase
-        .from("itinerary_destinations")
-        .insert({
-          itinerary_id: selectedTripId,
-          destination_id: Number(destination.id),
-          visit_time: editTime,
-          duration: parseInt(editDuration) || 60,
-          order_index: newOrder,
-        });
+    const newDestination = {
+      ...destination,
+      visitTime: editTime,
+      duration: parseInt(editDuration) || 60,
+      order: newOrder,
+    };
 
-      if (error) throw error;
+    setTrips(
+      trips.map((t) =>
+        t.id === selectedTripId
+          ? {
+              ...t,
+              destinations: [...(t.destinations || []), newDestination],
+            }
+          : t,
+      ),
+    );
 
-      setShowAddDestinationModal(false);
-      setSearchDestination("");
-      setEditTime("06:00");
-      setEditDuration("60");
-      loadItineraryData();
-    } catch (err) {
-      console.error("[ItineraryScreen] Error adding destination to trip:", err.message);
-      Alert.alert("Error", "Gagal menambahkan destinasi ke trip: " + err.message);
-    }
+    setShowAddDestinationModal(false);
+    setSearchDestination("");
+    setEditTime("06:00");
+    setEditDuration("60");
   };
 
-  const updateDestinationInTrip = async () => {
+  const updateDestinationInTrip = () => {
     if (!editingTripId || !editingDestination) return;
 
-    try {
-      const { error } = await supabase
-        .from("itinerary_destinations")
-        .update({
-          visit_time: editTime,
-          duration: parseInt(editDuration) || 60,
-        })
-        .eq("itinerary_id", editingTripId)
-        .eq("destination_id", Number(editingDestination.id));
+    setTrips(
+      trips.map((trip) =>
+        trip.id === editingTripId
+          ? {
+              ...trip,
+              destinations: trip.destinations.map((d) =>
+                d.id === editingDestination.id
+                  ? {
+                      ...d,
+                      visitTime: editTime,
+                      duration: parseInt(editDuration) || 60,
+                    }
+                  : d,
+              ),
+            }
+          : trip,
+      ),
+    );
 
-      if (error) throw error;
-
-      setShowEditDestinationModal(false);
-      setEditingDestination(null);
-      setEditingTripId(null);
-      setEditTime("06:00");
-      setEditDuration("60");
-      loadItineraryData();
-    } catch (err) {
-      console.error("[ItineraryScreen] Error updating destination in trip:", err.message);
-      Alert.alert("Error", "Gagal mengubah rencana kunjung: " + err.message);
-    }
+    setShowEditDestinationModal(false);
+    setEditingDestination(null);
+    setEditingTripId(null);
+    setEditTime("06:00");
+    setEditDuration("60");
   };
 
   const openEditDestinationModal = (destination, tripId) => {
@@ -279,7 +155,7 @@ export default function ItineraryScreen() {
     setShowEditDestinationModal(true);
   };
 
-  const filteredDestinations = allDestinations.filter((dest) => dest.title.toLowerCase().includes(searchDestination.toLowerCase()));
+  const filteredDestinations = destinations.filter((dest) => dest.title.toLowerCase().includes(searchDestination.toLowerCase()));
 
   const getTotalDuration = (destinations) => {
     return destinations.reduce((sum, dest) => sum + (dest.duration || 0), 0);
@@ -321,139 +197,132 @@ export default function ItineraryScreen() {
         </View>
 
         {/* Trip List */}
-        {isLoading ? (
-          <View style={styles.loadingContainer}>
-            <ActivityIndicator size="large" color={colors.primary} />
-            <Text style={styles.loadingText}>Memuat rencana perjalanan...</Text>
-          </View>
-        ) : (
-          <ScrollView style={styles.listContainer} showsVerticalScrollIndicator={false} bounces={false}>
-            {trips.length > 0 ? (
-              <>
-                {trips.map((trip) => (
-                  <View key={trip.id} style={styles.tripCard}>
-                    {/* Trip Header */}
-                    <TouchableOpacity style={styles.tripHeader} onPress={() => setExpandedTrip(expandedTrip === trip.id ? null : trip.id)} activeOpacity={0.7}>
-                      <View style={styles.tripHeaderLeft}>
-                        <View>
-                          <Text style={styles.tripName}>{trip.name}</Text>
-                          <View style={styles.tripDateRow}>
-                            <Calendar size={12} color={colors.textSecondary} />
-                            <Text style={styles.tripDate}>{trip.startDate === trip.endDate ? trip.startDate : `${trip.startDate} - ${trip.endDate}`}</Text>
-                          </View>
+        <ScrollView style={styles.listContainer} showsVerticalScrollIndicator={false} bounces={false}>
+          {trips.length > 0 ? (
+            <>
+              {trips.map((trip) => (
+                <View key={trip.id} style={styles.tripCard}>
+                  {/* Trip Header */}
+                  <TouchableOpacity style={styles.tripHeader} onPress={() => setExpandedTrip(expandedTrip === trip.id ? null : trip.id)} activeOpacity={0.7}>
+                    <View style={styles.tripHeaderLeft}>
+                      <View>
+                        <Text style={styles.tripName}>{trip.name}</Text>
+                        <View style={styles.tripDateRow}>
+                          <Calendar size={12} color={colors.textSecondary} />
+                          <Text style={styles.tripDate}>{trip.startDate === trip.endDate ? trip.startDate : `${trip.startDate} - ${trip.endDate}`}</Text>
                         </View>
                       </View>
-                      <View style={styles.tripStats}>
-                        <View style={styles.statItem}>
-                          <Text style={styles.statNumber}>{trip.destinations.length}</Text>
-                          <Text style={styles.statLabel}>tempat</Text>
-                        </View>
-                        <ChevronDown
-                          size={20}
-                          color={colors.textSecondary}
-                          style={{
-                            transform: [
-                              {
-                                rotate: expandedTrip === trip.id ? "180deg" : "0deg",
-                              },
-                            ],
-                          }}
-                        />
+                    </View>
+                    <View style={styles.tripStats}>
+                      <View style={styles.statItem}>
+                        <Text style={styles.statNumber}>{trip.destinations.length}</Text>
+                        <Text style={styles.statLabel}>tempat</Text>
                       </View>
-                    </TouchableOpacity>
+                      <ChevronDown
+                        size={20}
+                        color={colors.textSecondary}
+                        style={{
+                          transform: [
+                            {
+                              rotate: expandedTrip === trip.id ? "180deg" : "0deg",
+                            },
+                          ],
+                        }}
+                      />
+                    </View>
+                  </TouchableOpacity>
 
-                    {/* Trip Details - Expanded */}
-                    {expandedTrip === trip.id && (
-                      <View style={styles.tripContent}>
-                        {/* Duration Summary */}
-                        {trip.destinations.length > 0 && (
-                          <View style={styles.durationSummary}>
-                            <Clock size={14} color={colors.primary} />
-                            <Text style={styles.durationText}>Total: {formatDuration(getTotalDuration(trip.destinations))}</Text>
-                          </View>
-                        )}
+                  {/* Trip Details - Expanded */}
+                  {expandedTrip === trip.id && (
+                    <View style={styles.tripContent}>
+                      {/* Duration Summary */}
+                      {trip.destinations.length > 0 && (
+                        <View style={styles.durationSummary}>
+                          <Clock size={14} color={colors.primary} />
+                          <Text style={styles.durationText}>Total: {formatDuration(getTotalDuration(trip.destinations))}</Text>
+                        </View>
+                      )}
 
-                        {/* Destinations List */}
-                        {trip.destinations.length > 0 ? (
-                          <View style={styles.destinationsList}>
-                            {trip.destinations
-                              .sort((a, b) => a.order - b.order)
-                              .map((dest, index) => (
-                                <View key={dest.id} style={styles.itineraryItem}>
-                                  {/* Timeline Connector */}
-                                  {index < trip.destinations.length - 1 && <View style={styles.timelineConnector} />}
+                      {/* Destinations List */}
+                      {trip.destinations.length > 0 ? (
+                        <View style={styles.destinationsList}>
+                          {trip.destinations
+                            .sort((a, b) => a.order - b.order)
+                            .map((dest, index) => (
+                              <View key={dest.id} style={styles.itineraryItem}>
+                                {/* Timeline Connector */}
+                                {index < trip.destinations.length - 1 && <View style={styles.timelineConnector} />}
 
-                                  <View style={styles.itineraryContent}>
-                                    {/* Time Badge */}
-                                    <View style={styles.timeBadge}>
-                                      <Clock size={12} color={colors.primary} />
-                                      <Text style={styles.timeText}>{dest.visitTime}</Text>
-                                    </View>
-
-                                    {/* Destination Info */}
-                                    <TouchableOpacity style={styles.destInfo} activeOpacity={0.7}>
-                                      <View style={styles.destNameRow}>
-                                        <Text style={styles.destName}>{dest.name}</Text>
-                                        <Text style={styles.destDuration}>{formatDuration(dest.duration)}</Text>
-                                      </View>
-                                      <View style={styles.destLocationRow}>
-                                        <MapPin size={12} color={colors.textSecondary} />
-                                        <Text style={styles.destLocation}>{dest.location || "Wonosobo, Jawa Tengah"}</Text>
-                                      </View>
-                                    </TouchableOpacity>
-
-                                    {/* Delete Button */}
-                                    <TouchableOpacity onPress={() => removeFromTrip(trip.id, dest.id)} style={styles.deleteBtn} activeOpacity={0.7}>
-                                      <Trash2 size={14} color={colors.danger} />
-                                    </TouchableOpacity>
-
-                                    {/* Edit Button */}
-                                    <TouchableOpacity onPress={() => openEditDestinationModal(dest, trip.id)} style={styles.editBtn} activeOpacity={0.7}>
-                                      <Edit2 size={14} color={colors.primary} />
-                                    </TouchableOpacity>
+                                <View style={styles.itineraryContent}>
+                                  {/* Time Badge */}
+                                  <View style={styles.timeBadge}>
+                                    <Clock size={12} color={colors.primary} />
+                                    <Text style={styles.timeText}>{dest.visitTime}</Text>
                                   </View>
+
+                                  {/* Destination Info */}
+                                  <TouchableOpacity style={styles.destInfo} activeOpacity={0.7}>
+                                    <View style={styles.destNameRow}>
+                                      <Text style={styles.destName}>{dest.name}</Text>
+                                      <Text style={styles.destDuration}>{formatDuration(dest.duration)}</Text>
+                                    </View>
+                                    <View style={styles.destLocationRow}>
+                                      <MapPin size={12} color={colors.textSecondary} />
+                                      <Text style={styles.destLocation}>{dest.location}</Text>
+                                    </View>
+                                  </TouchableOpacity>
+
+                                  {/* Delete Button */}
+                                  <TouchableOpacity onPress={() => removeFromTrip(trip.id, dest.id)} style={styles.deleteBtn} activeOpacity={0.7}>
+                                    <Trash2 size={14} color={colors.danger} />
+                                  </TouchableOpacity>
+
+                                  {/* Edit Button */}
+                                  <TouchableOpacity onPress={() => openEditDestinationModal(dest, trip.id)} style={styles.editBtn} activeOpacity={0.7}>
+                                    <Edit2 size={14} color={colors.primary} />
+                                  </TouchableOpacity>
                                 </View>
-                              ))}
-                          </View>
-                        ) : (
-                          <View style={styles.emptyDestinations}>
-                            <Text style={styles.emptyText}>Belum ada destinasi di trip ini</Text>
-                            <Text style={styles.emptySubtext}>Tambahkan destinasi untuk melengkapi rencana perjalanan</Text>
-                          </View>
-                        )}
+                              </View>
+                            ))}
+                        </View>
+                      ) : (
+                        <View style={styles.emptyDestinations}>
+                          <Text style={styles.emptyText}>Belum ada destinasi di trip ini</Text>
+                          <Text style={styles.emptySubtext}>Tambahkan destinasi untuk melengkapi rencana perjalanan</Text>
+                        </View>
+                      )}
 
-                        {/* Add Destination Button */}
-                        <TouchableOpacity
-                          onPress={() => {
-                            setSelectedTripId(trip.id);
-                            setShowAddDestinationModal(true);
-                          }}
-                          style={styles.addDestinationBtn}
-                          activeOpacity={0.7}
-                        >
-                          <Plus size={16} color={colors.white} />
-                          <Text style={styles.addDestinationBtnText}>Tambah Destinasi</Text>
-                        </TouchableOpacity>
+                      {/* Add Destination Button */}
+                      <TouchableOpacity
+                        onPress={() => {
+                          setSelectedTripId(trip.id);
+                          setShowAddDestinationModal(true);
+                        }}
+                        style={styles.addDestinationBtn}
+                        activeOpacity={0.7}
+                      >
+                        <Plus size={16} color={colors.white} />
+                        <Text style={styles.addDestinationBtnText}>Tambah Destinasi</Text>
+                      </TouchableOpacity>
 
-                        {/* Delete Trip Button */}
-                        <TouchableOpacity onPress={() => deleteTrip(trip.id)} style={styles.deleteTripBtn} activeOpacity={0.7}>
-                          <Trash2 size={16} color={colors.danger} />
-                          <Text style={styles.deleteTripBtnText}>Hapus Trip</Text>
-                        </TouchableOpacity>
-                      </View>
-                    )}
-                  </View>
-                ))}
-              </>
-            ) : (
-              <View style={styles.emptyState}>
-                <Text style={styles.emptyStateTitle}>Belum Ada Rencana</Text>
-                <Text style={styles.emptyStateText}>Buat rencana perjalanan baru dan mulai tambahkan destinasi</Text>
-              </View>
-            )}
-            <View style={styles.spacer} />
-          </ScrollView>
-        )}
+                      {/* Delete Trip Button */}
+                      <TouchableOpacity onPress={() => deleteTrip(trip.id)} style={styles.deleteTripBtn} activeOpacity={0.7}>
+                        <Trash2 size={16} color={colors.danger} />
+                        <Text style={styles.deleteTripBtnText}>Hapus Trip</Text>
+                      </TouchableOpacity>
+                    </View>
+                  )}
+                </View>
+              ))}
+            </>
+          ) : (
+            <View style={styles.emptyState}>
+              <Text style={styles.emptyStateTitle}>Belum Ada Rencana</Text>
+              <Text style={styles.emptyStateText}>Buat rencana perjalanan baru dan mulai tambahkan destinasi</Text>
+            </View>
+          )}
+          <View style={styles.spacer} />
+        </ScrollView>
       </View>
 
       {/* Add Destination Modal */}
@@ -1016,16 +885,5 @@ const styles = StyleSheet.create({
   },
   editDestInputGroup: {
     marginBottom: 16,
-  },
-  loadingContainer: {
-    alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: 40,
-    gap: 12,
-  },
-  loadingText: {
-    fontSize: 13,
-    color: colors.textSecondary,
-    fontWeight: "600",
   },
 });

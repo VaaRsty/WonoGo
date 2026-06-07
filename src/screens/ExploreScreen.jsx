@@ -1,12 +1,11 @@
-import { useNavigation, useIsFocused } from "@react-navigation/native";
+import { useNavigation } from "@react-navigation/native";
 import { MapPin, Plus, Search } from "lucide-react-native";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, Animated, ScrollView, StatusBar, StyleSheet, Text, TextInput, TouchableOpacity, View, Alert } from "react-native";
+import { ActivityIndicator, Animated, ScrollView, StatusBar, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { colors } from "../../assets/theme";
 import ItemSmall from "../components/ItemSmall";
-import supabase from "../lib/supabase";
 
 const CATEGORIES = [
   { id: "all", label: "Semua" },
@@ -19,7 +18,6 @@ const CATEGORIES = [
 
 export default function ExploreScreen() {
   const navigation = useNavigation();
-  const isFocused = useIsFocused();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [bookmarkedIds, setBookmarkedIds] = useState([]);
@@ -34,63 +32,39 @@ export default function ExploreScreen() {
   const categoryScaleRef = useRef(new Animated.Value(1)).current;
 
   /**
-   * ===== API: Fungsi untuk fetch destinasi dari Supabase =====
+   * ===== API: Fungsi untuk fetch destinasi dari server =====
+   * Method: GET
+   * Endpoint: /api/destinations
+   * Melakukan:
+   * - Fetch data destinasi dari server
+   * - Update state dengan data yang diterima
    */
   useEffect(() => {
-    if (isFocused) {
-      fetchDestinations();
-    }
-  }, [isFocused]);
+    const fetchDestinations = async () => {
+      try {
+        setIsLoading(true);
+        setError(null);
 
-  const fetchDestinations = async () => {
-    try {
-      setIsLoading(true);
-      setError(null);
+        // ===== GET Request untuk mengambil semua destinasi =====
+        const response = await fetch("https://6a13214978d0434e0d5dd3a4.mockapi.io/blogs");
 
-      // Get user session to load bookmarks
-      const { data: { user } } = await supabase.auth.getUser();
-      if (user) {
-        const { data: bookmarks } = await supabase
-          .from("bookmarks")
-          .select("destination_id")
-          .eq("user_id", user.id);
-
-        if (bookmarks) {
-          setBookmarkedIds(bookmarks.map(b => String(b.destination_id)));
+        if (!response.ok) {
+          throw new Error(`HTTP Error: ${response.status}`);
         }
+
+        const data = await response.json();
+        setDestinationData(data || []);
+      } catch (err) {
+        console.error("Error fetching destinations:", err);
+        setError(err.message);
+        setDestinationData([]);
+      } finally {
+        setIsLoading(false);
       }
+    };
 
-      console.log("[ExploreScreen] Fetching destinations from Supabase...");
-      const { data, error: dbError } = await supabase
-        .from("destinations")
-        .select("*")
-        .order("id", { ascending: true });
-
-      if (dbError) throw dbError;
-
-      // Map back to camelCase format
-      const formattedData = (data || []).map(item => ({
-        id: String(item.id),
-        title: item.title,
-        category: item.category,
-        image: item.image,
-        description: item.description,
-        openTime: item.open_time,
-        price: item.price,
-        rating: Number(item.rating),
-        reviews: item.reviews_count,
-        totalComments: item.total_comments,
-      }));
-
-      setDestinationData(formattedData || []);
-    } catch (err) {
-      console.error("[ExploreScreen] Error fetching destinations:", err.message);
-      setError(err.message);
-      setDestinationData([]);
-    } finally {
-      setIsLoading(false);
-    }
-  };
+    fetchDestinations();
+  }, []);
 
   const filteredDestinations = useMemo(() => {
     let results = destinationData;
@@ -106,43 +80,8 @@ export default function ExploreScreen() {
     return results;
   }, [searchQuery, selectedCategory, destinationData]);
 
-  const toggleBookmark = async (id) => {
-    try {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) {
-        Alert.alert("Gagal", "Anda harus masuk terlebih dahulu untuk menyimpan destinasi.");
-        return;
-      }
-
-      const destIdNumeric = Number(id);
-      const isBookmarked = bookmarkedIds.includes(String(id));
-
-      if (isBookmarked) {
-        // Remove bookmark
-        const { error } = await supabase
-          .from("bookmarks")
-          .delete()
-          .eq("user_id", user.id)
-          .eq("destination_id", destIdNumeric);
-
-        if (error) throw error;
-        setBookmarkedIds(prev => prev.filter(bid => bid !== String(id)));
-      } else {
-        // Add bookmark
-        const { error } = await supabase
-          .from("bookmarks")
-          .insert({
-            user_id: user.id,
-            destination_id: destIdNumeric
-          });
-
-        if (error) throw error;
-        setBookmarkedIds(prev => [...prev, String(id)]);
-      }
-    } catch (err) {
-      console.error("[ExploreScreen] Error toggling bookmark:", err.message);
-      Alert.alert("Error", "Gagal memperbarui bookmark: " + err.message);
-    }
+  const toggleBookmark = (id) => {
+    setBookmarkedIds((prev) => (prev.includes(id) ? prev.filter((bid) => bid !== id) : [...prev, id]));
   };
 
   // ===== ANIMASI: Handle Category Press dengan Spring Effect =====

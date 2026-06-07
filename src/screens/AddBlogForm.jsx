@@ -7,7 +7,6 @@ import { ActivityIndicator, Alert, Image, ScrollView, StatusBar, StyleSheet, Tex
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { colors } from "../../assets/theme";
-import supabase from "../lib/supabase";
 
 const CATEGORIES = [
   { id: "Alam", label: "Alam" },
@@ -109,7 +108,7 @@ export default function AddBlogForm() {
   const handlePickImage = async () => {
     try {
       const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ['images'],
+        mediaTypes: [ImagePicker.MediaType.IMAGE],
         allowsEditing: true,
         aspect: [16, 9],
         quality: 0.8,
@@ -120,7 +119,7 @@ export default function AddBlogForm() {
 
         // ===== Convert image ke Base64 untuk MockAPI =====
         const base64 = await FileSystem.readAsStringAsync(imageUri, {
-          encoding: 'base64',
+          encoding: FileSystem.EncodingType.Base64,
         });
 
         // Simpan base64 string di state
@@ -161,35 +160,25 @@ export default function AddBlogForm() {
     try {
       setIsSubmitting(true);
 
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) {
-        Alert.alert("Gagal", "Anda harus login untuk menambahkan destinasi!");
-        return;
+      /**
+       * ===== POST Request: Mengirim blog/destinasi baru ke server =====
+       * Endpoint: POST /blogs
+       * Body: {title, category, description, image, openTime, price, rating, reviews, totalComments, createdAt}
+       */
+      console.log("[AddBlogForm] Submitting data to MockAPI:", formData);
+      const response = await fetch("https://6a13214978d0434e0d5dd3a4.mockapi.io/blogs", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(formData),
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP Error: ${response.status}`);
       }
 
-      console.log("[AddBlogForm] Submitting data to Supabase public.destinations:", formData);
-
-      // Insert destination row into Supabase
-      const { data, error } = await supabase
-        .from("destinations")
-        .insert({
-          title: formData.title.trim(),
-          description: formData.description.trim(),
-          category: formData.category,
-          image: formData.image, // Base64 encoded string
-          open_time: formData.openTime,
-          price: formData.price,
-          rating: 5,
-          reviews_count: 0,
-          total_comments: 0,
-          author_id: user.id,
-        })
-        .select()
-        .single();
-
-      if (error) throw error;
-
-      console.log("[AddBlogForm] Inserted successfully:", data.id);
+      const result = await response.json();
 
       // Tampilkan success message
       Alert.alert("Sukses", `Destinasi "${formData.title}" telah ditambahkan!`);
@@ -211,7 +200,7 @@ export default function AddBlogForm() {
       // Kembali ke halaman sebelumnya
       navigation.goBack();
     } catch (err) {
-      console.error("Error posting blog to Supabase:", err.message);
+      console.error("Error posting blog:", err);
       Alert.alert("Gagal", `Terjadi kesalahan saat menambahkan destinasi: ${err.message}`);
     } finally {
       setIsSubmitting(false);

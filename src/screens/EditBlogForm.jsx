@@ -7,7 +7,6 @@ import { ActivityIndicator, Alert, Image, ScrollView, StatusBar, StyleSheet, Tex
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { colors } from "../../assets/theme";
-import supabase from "../lib/supabase";
 
 const CATEGORIES = [
   { id: "Alam", label: "Alam" },
@@ -72,31 +71,29 @@ export default function EditBlogForm() {
           throw new Error("ID destinasi tidak ditemukan");
         }
 
-        const destIdNumeric = Number(destinationId);
-        console.log("[EditBlogForm] Fetching details from Supabase for ID:", destIdNumeric);
+        // ===== GET Request untuk mengambil data destinasi yang akan diedit =====
+        const response = await fetch(`https://6a13214978d0434e0d5dd3a4.mockapi.io/blogs/${destinationId}`);
 
-        const { data, error } = await supabase
-          .from("destinations")
-          .select("*")
-          .eq("id", destIdNumeric)
-          .single();
+        if (!response.ok) {
+          throw new Error(`HTTP Error: ${response.status}`);
+        }
 
-        if (error) throw error;
+        const data = await response.json();
 
-        // Pre-fill form
+        // Pre-fill form dengan data dari server (sesuai schema MockAPI)
         setFormData({
           title: data.title || "",
           description: data.description || "",
           category: data.category || "Alam",
-          image: data.image || null,
-          openTime: data.open_time || "08:00 - 17:00",
+          image: null,
+          openTime: data.openTime || "08:00 - 17:00",
           price: data.price || "Rp 0",
-          rating: Number(data.rating) || 5,
-          reviews: data.reviews_count || 0,
-          totalComments: data.total_comments || 0,
+          rating: data.rating || 5,
+          reviews: data.reviews || 0,
+          totalComments: data.totalComments || 0,
         });
       } catch (err) {
-        console.error("Error fetching blog data from Supabase:", err.message);
+        console.error("Error fetching blog data:", err);
         setError(err.message);
         Alert.alert("Error", `Gagal memuat data: ${err.message}`);
       } finally {
@@ -168,7 +165,7 @@ export default function EditBlogForm() {
   const handlePickImage = async () => {
     try {
       const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ['images'],
+        mediaTypes: [ImagePicker.MediaType.IMAGE],
         allowsEditing: true,
         aspect: [16, 9],
         quality: 0.8,
@@ -179,7 +176,7 @@ export default function EditBlogForm() {
 
         // ===== Convert image ke Base64 untuk MockAPI =====
         const base64 = await FileSystem.readAsStringAsync(imageUri, {
-          encoding: 'base64',
+          encoding: FileSystem.EncodingType.Base64,
         });
 
         // Simpan base64 string di state
@@ -219,28 +216,25 @@ export default function EditBlogForm() {
     try {
       setIsSubmitting(true);
 
-      const destIdNumeric = Number(destinationId);
-      console.log("[EditBlogForm] Updating data at Supabase:", formData);
+      /**
+       * ===== PUT Request: Mengirim update destinasi ke server =====
+       * Endpoint: PUT /blogs/:id
+       * Body: {title, category, description, image, openTime, price, rating, reviews, totalComments, createdAt}
+       */
+      console.log("[EditBlogForm] Updating data at MockAPI:", formData);
+      const response = await fetch(`https://6a13214978d0434e0d5dd3a4.mockapi.io/blogs/${destinationId}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(formData),
+      });
 
-      // Perform update on Supabase
-      const updatePayload = {
-        title: formData.title.trim(),
-        description: formData.description.trim(),
-        category: formData.category,
-        open_time: formData.openTime,
-        price: formData.price,
-      };
-
-      if (formData.image) {
-        updatePayload.image = formData.image;
+      if (!response.ok) {
+        throw new Error(`HTTP Error: ${response.status}`);
       }
 
-      const { error } = await supabase
-        .from("destinations")
-        .update(updatePayload)
-        .eq("id", destIdNumeric);
-
-      if (error) throw error;
+      const result = await response.json();
 
       // Tampilkan success message
       Alert.alert("Sukses", `Destinasi "${formData.title}" telah diperbarui!`);
@@ -248,7 +242,7 @@ export default function EditBlogForm() {
       // Kembali ke halaman sebelumnya
       navigation.goBack();
     } catch (err) {
-      console.error("Error updating blog on Supabase:", err.message);
+      console.error("Error updating blog:", err);
       Alert.alert("Gagal", `Terjadi kesalahan saat memperbarui destinasi: ${err.message}`);
     } finally {
       setIsSubmitting(false);
@@ -284,15 +278,18 @@ export default function EditBlogForm() {
     try {
       setIsDeleting(true);
 
-      const destIdNumeric = Number(destinationId);
-      console.log("[EditBlogForm] Deleting destination from Supabase for ID:", destIdNumeric);
+      /**
+       * ===== DELETE Request: Menghapus destinasi dari server =====
+       * Endpoint: DELETE /blogs/:id
+       * Catatan: Konfirmasi sudah ditampilkan sebelumnya di handleDelete
+       */
+      const response = await fetch(`https://6a13214978d0434e0d5dd3a4.mockapi.io/blogs/${destinationId}`, {
+        method: "DELETE",
+      });
 
-      const { error } = await supabase
-        .from("destinations")
-        .delete()
-        .eq("id", destIdNumeric);
-
-      if (error) throw error;
+      if (!response.ok) {
+        throw new Error(`HTTP Error: ${response.status}`);
+      }
 
       // Tampilkan success message
       Alert.alert("Sukses", "Destinasi telah dihapus!", [
@@ -302,7 +299,7 @@ export default function EditBlogForm() {
         },
       ]);
     } catch (err) {
-      console.error("Error deleting blog from Supabase:", err.message);
+      console.error("Error deleting blog:", err);
       Alert.alert("Gagal", `Terjadi kesalahan saat menghapus destinasi: ${err.message}`);
     } finally {
       setIsDeleting(false);
