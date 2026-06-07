@@ -1,12 +1,12 @@
-import { useNavigation } from "@react-navigation/native";
+import { useNavigation, useIsFocused } from "@react-navigation/native";
 import { ChevronLeft } from "lucide-react-native";
-import { useState } from "react";
-import { ScrollView, StatusBar, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { useState, useEffect } from "react";
+import { ScrollView, StatusBar, StyleSheet, Text, TouchableOpacity, View, ActivityIndicator } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { colors } from "../../assets/theme";
 import ItemBookmark from "../components/ItemBookmark";
-import { destinations } from "../data/destinations";
+import supabase from "../lib/supabase";
 
 /**
  * SavedScreen - Halaman Destinasi Tersimpan
@@ -14,11 +14,91 @@ import { destinations } from "../data/destinations";
  */
 export default function SavedScreen() {
   const navigation = useNavigation();
+  const isFocused = useIsFocused();
 
-  const [savedDestinations, setSavedDestinations] = useState([destinations[0], destinations[2], destinations[4], destinations[6]]);
+  const [savedDestinations, setSavedDestinations] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
 
-  const removeFromSaved = (id) => {
-    setSavedDestinations((prev) => prev.filter((dest) => dest.id !== id));
+  useEffect(() => {
+    if (isFocused) {
+      fetchSavedDestinations();
+    }
+  }, [isFocused]);
+
+  const fetchSavedDestinations = async () => {
+    try {
+      setIsLoading(true);
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) {
+        setSavedDestinations([]);
+        return;
+      }
+
+      console.log("[SavedScreen] Fetching user bookmarks from Supabase...");
+      
+      const { data: bookmarks, error } = await supabase
+        .from("bookmarks")
+        .select(`
+          destinations (
+            id,
+            title,
+            category,
+            image,
+            description,
+            open_time,
+            price,
+            rating,
+            reviews_count,
+            total_comments
+          )
+        `)
+        .eq("user_id", user.id);
+
+      if (error) throw error;
+
+      const formatted = (bookmarks || [])
+        .map(b => b.destinations)
+        .filter(Boolean)
+        .map(item => ({
+          id: String(item.id),
+          title: item.title,
+          category: item.category,
+          image: item.image,
+          description: item.description,
+          openTime: item.open_time,
+          price: item.price,
+          rating: Number(item.rating),
+          reviews: item.reviews_count,
+          totalComments: item.total_comments,
+        }));
+
+      setSavedDestinations(formatted);
+    } catch (err) {
+      console.error("[SavedScreen] Error fetching bookmarks:", err.message);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const removeFromSaved = async (id) => {
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+
+      const destIdNumeric = Number(id);
+      
+      const { error } = await supabase
+        .from("bookmarks")
+        .delete()
+        .eq("user_id", user.id)
+        .eq("destination_id", destIdNumeric);
+
+      if (error) throw error;
+
+      setSavedDestinations((prev) => prev.filter((dest) => dest.id !== id));
+    } catch (err) {
+      console.error("[SavedScreen] Error removing bookmark:", err.message);
+    }
   };
 
   return (
@@ -39,7 +119,9 @@ export default function SavedScreen() {
 
         {/* Daftar Destinasi */}
         <ScrollView style={styles.listContainer} showsVerticalScrollIndicator={false} bounces={false}>
-          {savedDestinations.length > 0 ? (
+          {isLoading ? (
+            <ActivityIndicator size="large" color={colors.primary} style={{ marginTop: 40 }} />
+          ) : savedDestinations.length > 0 ? (
             <>
               {savedDestinations.map((item) => (
                 <ItemBookmark key={item.id} item={item} onDelete={removeFromSaved} compact={false} />

@@ -4,8 +4,8 @@ import { blogs } from '../data/blogs';
 import { colors, fontType } from '../../assets/theme';
 import ItemSmall from './ItemSmall';
 
-export default function ListBlog() {
-  const remainingBlogs = blogs.slice(0);
+export default function ListBlog({ data = [] }) {
+  const remainingBlogs = data.length > 0 ? data : blogs;
 
   return (
     <View style={styles.wrapper}>

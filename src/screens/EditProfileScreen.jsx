@@ -1,9 +1,10 @@
 import { ChevronLeft, Mail, User } from "lucide-react-native";
-import { useState } from "react";
-import { Alert, ScrollView, StatusBar, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { useState, useEffect } from "react";
+import { Alert, ScrollView, StatusBar, StyleSheet, Text, TextInput, TouchableOpacity, View, ActivityIndicator } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { colors } from "../../assets/theme";
+import supabase from "../lib/supabase";
 
 /**
  * EditProfileScreen - Halaman untuk user edit profil
@@ -16,9 +17,46 @@ export default function EditProfileScreen({ navigation }) {
    * email: email pengguna
    */
   const [profileData, setProfileData] = useState({
-    name: "John Doe",
-    email: "john.doe@example.com",
+    name: "",
+    email: "",
   });
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
+
+  useEffect(() => {
+    fetchProfile();
+  }, []);
+
+  const fetchProfile = async () => {
+    try {
+      setIsLoading(true);
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) {
+        navigation.replace("Login");
+        return;
+      }
+
+      const { data: profile, error } = await supabase
+        .from("profiles")
+        .select("*")
+        .eq("id", user.id)
+        .single();
+
+      if (error && error.code !== "PGRST116") {
+        throw error;
+      }
+
+      setProfileData({
+        name: profile?.name || user.user_metadata?.name || "",
+        email: user.email || "",
+      });
+    } catch (err) {
+      console.error("[EditProfileScreen] Error fetching profile:", err.message);
+      Alert.alert("Error", "Gagal memuat profil: " + err.message);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   /**
    * Callback untuk menangani perubahan text di field Nama
@@ -46,7 +84,7 @@ export default function EditProfileScreen({ navigation }) {
    * Callback untuk handle submit edit profil
    * Validasi nama dan email, kemudian simpan perubahan
    */
-  const handleSaveProfile = () => {
+  const handleSaveProfile = async () => {
     if (!profileData.name.trim()) {
       Alert.alert("Error", "Nama tidak boleh kosong!");
       return;
@@ -62,11 +100,40 @@ export default function EditProfileScreen({ navigation }) {
       return;
     }
 
-    Alert.alert("Sukses", "Profil berhasil diperbarui!");
-    // TODO: Send profile update to API/Database
+    try {
+      setIsSaving(true);
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
 
-    // Navigate back setelah simpan
-    navigation.goBack();
+      // Update public.profiles
+      const { error: profileError } = await supabase
+        .from("profiles")
+        .upsert({
+          id: user.id,
+          name: profileData.name.trim(),
+        });
+
+      if (profileError) throw profileError;
+
+      // Check if email changed
+      if (profileData.email.trim().toLowerCase() !== user.email.toLowerCase()) {
+        const { error: emailError } = await supabase.auth.updateUser({
+          email: profileData.email.trim(),
+        });
+        if (emailError) throw emailError;
+
+        Alert.alert("Sukses", "Profil diperbarui! Silakan periksa email baru Anda untuk memverifikasi perubahan email.");
+      } else {
+        Alert.alert("Sukses", "Profil berhasil diperbarui!");
+      }
+
+      navigation.goBack();
+    } catch (err) {
+      console.error("[EditProfileScreen] Error saving profile:", err.message);
+      Alert.alert("Error", "Gagal menyimpan profil: " + err.message);
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   /**
@@ -76,13 +143,31 @@ export default function EditProfileScreen({ navigation }) {
     navigation.goBack();
   };
 
+  if (isLoading) {
+    return (
+      <SafeAreaView style={styles.safeArea}>
+        <View style={styles.headerBar}>
+          <TouchableOpacity onPress={handleBackPress} activeOpacity={0.7}>
+            <ChevronLeft size={24} color={colors.textPrimary} />
+          </TouchableOpacity>
+          <Text style={styles.headerTitle}>Edit Profil</Text>
+          <View style={{ width: 24 }} />
+        </View>
+        <View style={styles.loadingContainer}>
+          <ActivityIndicator size="large" color={colors.primary} />
+          <Text style={styles.loadingText}>Memuat profil...</Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
   return (
     <SafeAreaView style={styles.safeArea}>
       <StatusBar barStyle="dark-content" backgroundColor={colors.bgLight} />
 
       {/* Header */}
       <View style={styles.headerBar}>
-        <TouchableOpacity onPress={handleBackPress} activeOpacity={0.7}>
+        <TouchableOpacity onPress={handleBackPress} activeOpacity={0.7} disabled={isSaving}>
           <ChevronLeft size={24} color={colors.textPrimary} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Edit Profil</Text>
@@ -95,7 +180,7 @@ export default function EditProfileScreen({ navigation }) {
           <Text style={styles.label}>Nama Lengkap</Text>
           <View style={styles.inputContainer}>
             <User size={18} color={colors.textSecondary} />
-            <TextInput style={styles.input} placeholder="Masukkan nama lengkap..." placeholderTextColor={colors.textSecondary} value={profileData.name} onChangeText={handleNameChange} />
+            <TextInput style={styles.input} placeholder="Masukkan nama lengkap..." placeholderTextColor={colors.textSecondary} value={profileData.name} onChangeText={handleNameChange} disabled={isSaving} />
           </View>
         </View>
 
@@ -104,7 +189,7 @@ export default function EditProfileScreen({ navigation }) {
           <Text style={styles.label}>Email</Text>
           <View style={styles.inputContainer}>
             <Mail size={18} color={colors.textSecondary} />
-            <TextInput style={styles.input} placeholder="Masukkan email..." placeholderTextColor={colors.textSecondary} value={profileData.email} onChangeText={handleEmailChange} keyboardType="email-address" />
+            <TextInput style={styles.input} placeholder="Masukkan email..." placeholderTextColor={colors.textSecondary} value={profileData.email} onChangeText={handleEmailChange} keyboardType="email-address" autoCapitalize="none" disabled={isSaving} />
           </View>
         </View>
 
@@ -112,13 +197,17 @@ export default function EditProfileScreen({ navigation }) {
         <View style={styles.infoSection}>
           <Text style={styles.infoTitle}>Informasi Tambahan</Text>
           <Text style={styles.infoText}>
-            • Untuk mengganti foto profil, silakan hubungi support{"\n"}• Perubahan email akan memerlukan verifikasi{"\n"}• Data profil Anda akan diperbarui dalam 24 jam
+            • Untuk mengganti foto profil, silakan hubungi support{"\n"}• Perubahan email akan memerlukan verifikasi di alamat email baru{"\n"}• Nama profil Anda akan langsung diperbarui
           </Text>
         </View>
 
         {/* Save Button */}
-        <TouchableOpacity style={styles.saveButton} onPress={handleSaveProfile} activeOpacity={0.8}>
-          <Text style={styles.saveButtonText}>Simpan Perubahan</Text>
+        <TouchableOpacity style={[styles.saveButton, isSaving && { opacity: 0.7 }]} onPress={handleSaveProfile} activeOpacity={0.8} disabled={isSaving}>
+          {isSaving ? (
+            <ActivityIndicator size="small" color={colors.white} />
+          ) : (
+            <Text style={styles.saveButtonText}>Simpan Perubahan</Text>
+          )}
         </TouchableOpacity>
 
         <View style={styles.spacer} />

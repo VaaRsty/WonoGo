@@ -1,9 +1,10 @@
 import { Lock, Mail } from "lucide-react-native";
 import { useState } from "react";
-import { Alert, ScrollView, StatusBar, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Alert, ScrollView, StatusBar, StyleSheet, Text, TextInput, TouchableOpacity, View, ActivityIndicator } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { colors } from "../../assets/theme";
+import supabase from "../lib/supabase";
 
 /**
  * LoginScreen - Halaman login pengguna
@@ -19,6 +20,8 @@ export default function LoginScreen({ navigation }) {
     email: "",
     password: "",
   });
+
+  const [isLoading, setIsLoading] = useState(false);
 
   /**
    * Callback untuk menangani perubahan text di field Email
@@ -47,7 +50,7 @@ export default function LoginScreen({ navigation }) {
    * Callback untuk handle submit login
    * Validasi email dan password, kemudian navigate ke MainApp
    */
-  const handleLogin = () => {
+  const handleLogin = async () => {
     if (!loginData.email.trim() || !loginData.password.trim()) {
       Alert.alert("Error", "Email dan password harus diisi!");
       return;
@@ -58,11 +61,30 @@ export default function LoginScreen({ navigation }) {
       return;
     }
 
-    Alert.alert("Sukses", "Login berhasil!");
-    // TODO: Send login request to API
+    try {
+      setIsLoading(true);
+      console.log("[LoginScreen] Logging in user with email:", loginData.email);
 
-    // Navigate ke MainApp setelah login sukses
-    navigation.replace("MainApp");
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: loginData.email.trim(),
+        password: loginData.password,
+      });
+
+      if (error) {
+        throw error;
+      }
+
+      console.log("[LoginScreen] Login success:", data.user.id);
+      Alert.alert("Sukses", "Login berhasil!");
+      
+      // Navigate ke MainApp setelah login sukses
+      navigation.replace("MainApp");
+    } catch (error) {
+      console.error("[LoginScreen] Error during login:", error.message);
+      Alert.alert("Gagal Masuk", error.message || "Terjadi kesalahan saat masuk. Silakan periksa kembali email dan password Anda.");
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   /**
@@ -90,7 +112,7 @@ export default function LoginScreen({ navigation }) {
             <Text style={styles.label}>Email</Text>
             <View style={styles.inputContainer}>
               <Mail size={18} color={colors.textSecondary} />
-              <TextInput style={styles.input} placeholder="Masukkan email..." placeholderTextColor={colors.textSecondary} value={loginData.email} onChangeText={handleEmailChange} keyboardType="email-address" />
+              <TextInput style={styles.input} placeholder="Masukkan email..." placeholderTextColor={colors.textSecondary} value={loginData.email} onChangeText={handleEmailChange} keyboardType="email-address" autoCapitalize="none" />
             </View>
           </View>
 
@@ -99,20 +121,29 @@ export default function LoginScreen({ navigation }) {
             <Text style={styles.label}>Password</Text>
             <View style={styles.inputContainer}>
               <Lock size={18} color={colors.textSecondary} />
-              <TextInput style={styles.input} placeholder="Masukkan password..." placeholderTextColor={colors.textSecondary} value={loginData.password} onChangeText={handlePasswordChange} secureTextEntry={true} />
+              <TextInput style={styles.input} placeholder="Masukkan password..." placeholderTextColor={colors.textSecondary} value={loginData.password} onChangeText={handlePasswordChange} secureTextEntry={true} autoCapitalize="none" />
             </View>
           </View>
 
           {/* Login Button */}
-          <TouchableOpacity style={styles.loginButton} onPress={handleLogin} activeOpacity={0.8}>
-            <Text style={styles.loginButtonText}>Masuk</Text>
+          <TouchableOpacity 
+            style={[styles.loginButton, isLoading && { opacity: 0.7 }]} 
+            onPress={handleLogin} 
+            activeOpacity={0.8}
+            disabled={isLoading}
+          >
+            {isLoading ? (
+              <ActivityIndicator size="small" color={colors.white} />
+            ) : (
+              <Text style={styles.loginButtonText}>Masuk</Text>
+            )}
           </TouchableOpacity>
         </View>
 
         {/* Register Link */}
         <View style={styles.registerSection}>
           <Text style={styles.registerText}>Belum punya akun? </Text>
-          <TouchableOpacity onPress={handleRegisterPress}>
+          <TouchableOpacity onPress={handleRegisterPress} disabled={isLoading}>
             <Text style={styles.registerLink}>Daftar di sini</Text>
           </TouchableOpacity>
         </View>

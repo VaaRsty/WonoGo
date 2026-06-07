@@ -1,9 +1,10 @@
 import { ChevronLeft, Lock } from "lucide-react-native";
 import { useState } from "react";
-import { Alert, ScrollView, StatusBar, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Alert, ScrollView, StatusBar, StyleSheet, Text, TextInput, TouchableOpacity, View, ActivityIndicator } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { colors } from "../../assets/theme";
+import supabase from "../lib/supabase";
 
 /**
  * ChangePasswordScreen - Halaman untuk user ganti password
@@ -21,6 +22,8 @@ export default function ChangePasswordScreen({ navigation }) {
     newPassword: "",
     confirmPassword: "",
   });
+
+  const [isLoading, setIsLoading] = useState(false);
 
   /**
    * Callback untuk menangani perubahan text di field Old Password
@@ -59,7 +62,7 @@ export default function ChangePasswordScreen({ navigation }) {
    * Callback untuk handle submit ganti password
    * Validasi semua field password, kemudian simpan password baru
    */
-  const handleChangePassword = () => {
+  const handleChangePassword = async () => {
     if (!passwordData.oldPassword.trim()) {
       Alert.alert("Error", "Password lama tidak boleh kosong!");
       return;
@@ -90,11 +93,25 @@ export default function ChangePasswordScreen({ navigation }) {
       return;
     }
 
-    Alert.alert("Sukses", "Password berhasil diubah!");
-    // TODO: Send password change request to API/Database
+    try {
+      setIsLoading(true);
+      console.log("[ChangePasswordScreen] Updating user password...");
 
-    // Navigate back setelah berhasil
-    navigation.goBack();
+      // Update password in Supabase Auth
+      const { error } = await supabase.auth.updateUser({
+        password: passwordData.newPassword,
+      });
+
+      if (error) throw error;
+
+      Alert.alert("Sukses", "Password berhasil diubah!");
+      navigation.goBack();
+    } catch (err) {
+      console.error("[ChangePasswordScreen] Error updating password:", err.message);
+      Alert.alert("Gagal Ganti Password", err.message || "Terjadi kesalahan saat mengganti password.");
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   /**
@@ -179,8 +196,17 @@ export default function ChangePasswordScreen({ navigation }) {
         )}
 
         {/* Submit Button */}
-        <TouchableOpacity style={styles.submitButton} onPress={handleChangePassword} activeOpacity={0.8}>
-          <Text style={styles.submitButtonText}>Ubah Password</Text>
+        <TouchableOpacity 
+          style={[styles.submitButton, isLoading && { opacity: 0.7 }]} 
+          onPress={handleChangePassword} 
+          activeOpacity={0.8}
+          disabled={isLoading}
+        >
+          {isLoading ? (
+            <ActivityIndicator size="small" color={colors.white} />
+          ) : (
+            <Text style={styles.submitButtonText}>Ubah Password</Text>
+          )}
         </TouchableOpacity>
 
         <View style={styles.spacer} />
